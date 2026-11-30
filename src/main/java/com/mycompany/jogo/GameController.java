@@ -5,6 +5,7 @@ import com.mycompany.jogo.model.Jogador;
 import javafx.fxml.FXML;
 import javafx.geometry.HPos;
 import javafx.geometry.VPos;
+import javafx.scene.control.Button;
 import javafx.scene.control.Label;
 import javafx.scene.image.Image;
 import javafx.scene.image.ImageView;
@@ -24,11 +25,18 @@ public class GameController {
     @FXML private AnchorPane gamePane;
     @FXML private Label lblMoedas;
 
+    // Botões das abas (caso estejam como Button no game.fxml com esses fx:id)
+    @FXML private Button btnVestidos;
+    @FXML private Button btnBlusas;
+    @FXML private Button btnCalcas;
+    @FXML private Button btnAcessorios;
+    @FXML private Button btnSapatos;
+
     // Camadas do personagem (da mais baixa para a mais alta)
     @FXML private ImageView imgPersonagem;
     @FXML private ImageView imgSapatoEquipado;
     @FXML private ImageView imgCalcaEquipada;
-    @FXML private ImageView imgRoupaEquipada;      // Blusas e Vestidos
+    @FXML private ImageView imgRoupaEquipada;      // Blusas, Camisas, Vestidos e Conjuntos
     @FXML private ImageView imgAcessorioEquipado;
 
     @FXML private GridPane gridItens;
@@ -48,7 +56,7 @@ public class GameController {
     // Controle do que está vestido em cada camada
     private Roupa sapatoAtual = null;
     private Roupa calcaAtual = null;
-    private Roupa roupaCimaAtual = null; // Blusa ou Vestido
+    private Roupa roupaCimaAtual = null; // Blusa, Camisa, Vestido ou Conjunto
     private Roupa acessorioAtual = null;
 
     @FXML
@@ -66,18 +74,37 @@ public class GameController {
             }
         }
 
-        // 2. Carrega a imagem inicial do boneco (com roupa inicial)
+        // 2. Ajusta os nomes das abas se for o Marco
+        configurarNomesAbas();
+
+        // 3. Carrega a imagem inicial do boneco (com roupa inicial)
         carregarBoneco(imagemBonecoAtual);
 
-        // 3. Garante a ordem das camadas e proporção
+        // 4. Garante a ordem das camadas e proporção
         configurarCamadas();
         configurarSlots();
 
-        // 4. Atualiza dados do banco
+        // 5. Atualiza dados do banco
         atualizarDadosJogador();
 
-        // 5. Inicia na aba de Vestidos
+        // 6. Inicia na primeira aba (Vestidos para meninas / Conjuntos para o Marco)
         mostrarVestidos();
+    }
+
+    private void configurarNomesAbas() {
+        if ("MARCO".equalsIgnoreCase(personagemAtual)) {
+            if (btnVestidos != null) btnVestidos.setText("CONJUNTOS");
+            if (btnBlusas != null) btnBlusas.setText("CAMISAS");
+            if (btnCalcas != null) btnCalcas.setText("CALÇAS");
+            if (btnAcessorios != null) btnAcessorios.setText("ACESSÓRIOS");
+            if (btnSapatos != null) btnSapatos.setText("TÊNIS");
+        } else {
+            if (btnVestidos != null) btnVestidos.setText("VESTIDOS");
+            if (btnBlusas != null) btnBlusas.setText("BLUSAS");
+            if (btnCalcas != null) btnCalcas.setText("CALÇAS");
+            if (btnAcessorios != null) btnAcessorios.setText("ACESSÓRIOS");
+            if (btnSapatos != null) btnSapatos.setText("SAPATOS");
+        }
     }
 
     private void configurarCamadas() {
@@ -156,8 +183,10 @@ public class GameController {
     private String resolverCaminhoVestida(Roupa roupa) {
         String caminho = roupa.getCaminhoVestida();
 
-        // Se for o Marco, redireciona ".../vestidas/..." para ".../vestidas/marco/..."
-        if ("MARCO".equalsIgnoreCase(personagemAtual) && caminho.contains("/vestidas/")) {
+        // Se for o Marco e o caminho ainda não tiver "/marco/", redireciona para ".../vestidas/marco/..."
+        if ("MARCO".equalsIgnoreCase(personagemAtual)
+                && caminho.contains("/vestidas/")
+                && !caminho.contains("/vestidas/marco/")) {
             return caminho.replaceFirst("/vestidas/", "/vestidas/marco/");
         }
 
@@ -182,12 +211,59 @@ public class GameController {
 
     // --- FILTROS DE CATEGORIA ---
 
-    @FXML private void mostrarVestidos() { carregarCategoria("VESTIDO"); }
-    @FXML private void mostrarBlusas() { carregarCategoria("BLUSA"); }
-    @FXML private void mostrarCalcas() { carregarCategoria("CALCA"); }
-    @FXML private void mostrarAcessorios() { carregarCategoria("ACESSORIO"); }
-    @FXML private void mostrarSapatos() { carregarCategoria("SAPATO"); }
-    @FXML private void sairOuAbrirLoja() { carregarCategoria("CABELO"); }
+    @FXML
+    private void mostrarVestidos() {
+        if ("MARCO".equalsIgnoreCase(personagemAtual)) {
+            carregarCategoria("CONJUNTO_M");
+        } else {
+            carregarCategoria("VESTIDO");
+        }
+    }
+
+    @FXML
+    private void mostrarBlusas() {
+        if ("MARCO".equalsIgnoreCase(personagemAtual)) {
+            carregarCategoria("CAMISA_M");
+        } else {
+            carregarCategoria("BLUSA");
+        }
+    }
+
+    @FXML
+    private void mostrarCalcas() {
+        if ("MARCO".equalsIgnoreCase(personagemAtual)) {
+            carregarCategoria("CALCA_M");
+        } else {
+            carregarCategoria("CALCA");
+        }
+    }
+
+    @FXML
+    private void mostrarAcessorios() {
+        if ("MARCO".equalsIgnoreCase(personagemAtual)) {
+            carregarCategoria("ACESSORIO_M");
+        } else {
+            carregarCategoria("ACESSORIO");
+        }
+    }
+
+    @FXML
+    private void mostrarSapatos() {
+        if ("MARCO".equalsIgnoreCase(personagemAtual)) {
+            carregarCategoria("SAPATO_M");
+        } else {
+            carregarCategoria("SAPATO");
+        }
+    }
+
+    @FXML
+    private void sairOuAbrirLoja() {
+        if ("MARCO".equalsIgnoreCase(personagemAtual)) {
+            carregarCategoria("CABELO_M");
+        } else {
+            carregarCategoria("CABELO");
+        }
+    }
 
     private void carregarCategoria(String categoria) {
         roupasAtuais = BancoDeRoupas.getRoupasPorCategoria(categoria);
@@ -216,6 +292,7 @@ public class GameController {
 
         switch (categoria) {
             case "SAPATO":
+            case "SAPATO_M":
                 if (sapatoAtual != null && sapatoAtual.getId().equals(selecionada.getId())) {
                     sapatoAtual = null;
                     if (imgSapatoEquipado != null) imgSapatoEquipado.setImage(null);
@@ -226,12 +303,15 @@ public class GameController {
                 break;
 
             case "CALCA":
+            case "CALCA_M":
                 if (calcaAtual != null && calcaAtual.getId().equals(selecionada.getId())) {
                     calcaAtual = null;
                     if (imgCalcaEquipada != null) imgCalcaEquipada.setImage(null);
                 } else {
-                    // Se estava com vestido inteiro, tira o vestido para colocar a calça
-                    if (roupaCimaAtual != null && "VESTIDO".equalsIgnoreCase(roupaCimaAtual.getCategoria())) {
+                    // Se estava com vestido ou conjunto inteiro, tira para colocar a calça
+                    if (roupaCimaAtual != null &&
+                            ("VESTIDO".equalsIgnoreCase(roupaCimaAtual.getCategoria()) ||
+                             "CONJUNTO_M".equalsIgnoreCase(roupaCimaAtual.getCategoria()))) {
                         roupaCimaAtual = null;
                         if (imgRoupaEquipada != null) imgRoupaEquipada.setImage(null);
                     }
@@ -241,6 +321,7 @@ public class GameController {
                 break;
 
             case "BLUSA":
+            case "CAMISA_M":
                 if (roupaCimaAtual != null && roupaCimaAtual.getId().equals(selecionada.getId())) {
                     roupaCimaAtual = null;
                     if (imgRoupaEquipada != null) imgRoupaEquipada.setImage(null);
@@ -251,11 +332,12 @@ public class GameController {
                 break;
 
             case "VESTIDO":
+            case "CONJUNTO_M":
                 if (roupaCimaAtual != null && roupaCimaAtual.getId().equals(selecionada.getId())) {
                     roupaCimaAtual = null;
                     if (imgRoupaEquipada != null) imgRoupaEquipada.setImage(null);
                 } else {
-                    // Vestido substitui blusa e tira calça
+                    // Vestido ou Conjunto inteiro substitui blusa/camisa e tira calça
                     calcaAtual = null;
                     if (imgCalcaEquipada != null) imgCalcaEquipada.setImage(null);
 
@@ -265,6 +347,7 @@ public class GameController {
                 break;
 
             case "ACESSORIO":
+            case "ACESSORIO_M":
                 if (acessorioAtual != null && acessorioAtual.getId().equals(selecionada.getId())) {
                     acessorioAtual = null;
                     if (imgAcessorioEquipado != null) imgAcessorioEquipado.setImage(null);
@@ -316,7 +399,7 @@ public class GameController {
         // 1. Passa o estado atual do personagem para o DesfileController
         DesfileController.bonecoJogador = temAlgumaRoupa ? getImagemBonecoLimpo() : imagemBonecoAtual;
 
-        // Passa a peça principal equipada (prioriza vestido/blusa, senão calça)
+        // Passa a peça principal equipada (prioriza vestido/blusa/conjunto/camisa, senão calça)
         if (roupaCimaAtual != null) {
             DesfileController.roupaJogador = roupaCimaAtual;
         } else if (calcaAtual != null) {

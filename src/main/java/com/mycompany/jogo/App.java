@@ -8,27 +8,27 @@ import javafx.stage.Stage;
 
 import java.io.IOException;
 
-/**
- * Classe principal do MBM Dress.
- */
 public class App extends Application {
 
     private static Scene scene;
 
     @Override
     public void start(Stage stage) throws IOException {
-        scene = new Scene(loadFXML("primary"), 1600, 1080);
-        
-        // Carrega o CSS global
-        scene.getStylesheets().add(getClass().getResource("styles.css").toExternalForm());
-        
+        MusicaFundo.iniciar("/com/mycompany/jogo/musica.wav");
+
+        scene = new Scene(loadFXML("primary"), 1024, 768);
+        scene.getStylesheets().add(App.class.getResource("styles.css").toExternalForm());
+
         stage.setTitle("MBM Dress");
-        stage.setResizable(true);
         stage.setScene(scene);
+        stage.setMaximized(true);
+
+        stage.setOnCloseRequest(event -> MusicaFundo.parar());
+
         stage.show();
     }
 
-    public static void setRoot(String fxml) throws IOException {
+    static void setRoot(String fxml) throws IOException {
         scene.setRoot(loadFXML(fxml));
     }
 
