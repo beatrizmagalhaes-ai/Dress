@@ -33,7 +33,7 @@
                styleClass="moedas-label" 
                text="0" />
 
-        <!-- 3. MARIANA NO PEDESTAL -->
+        <!-- 3. PERSONAGEM NO PEDESTAL -->
         <ImageView fx:id="imgPersonagem" 
                    fitHeight="560.0" 
                    fitWidth="280.0" 
@@ -51,6 +51,15 @@
                    pickOnBounds="true" 
                    preserveRatio="true" />
 
+        <!-- Botões do Bloco 2: Ateliê de Upgrades e Inventário em janela separada -->
+        <Button fx:id="btnUpgrades" alignment="CENTER" layoutX="702.0" layoutY="195.0"
+                onAction="#abrirUpgrades" prefHeight="50.0" prefWidth="330.0"
+                styleClass="aba-btn" text="ATELIÊ DE UPGRADES" />
+
+        <Button fx:id="btnInventario" alignment="CENTER" layoutX="1047.0" layoutY="195.0"
+                onAction="#abrirInventario" prefHeight="50.0" prefWidth="330.0"
+                styleClass="aba-btn" text="MEU INVENTÁRIO" />
+
         <!-- 4. Abas do Guarda-Roupa -->
         <Button fx:id="btnVestidos" alignment="CENTER" layoutX="702.0" layoutY="265.0" onAction="#mostrarVestidos" prefHeight="55.0" prefWidth="105.0" styleClass="aba-btn" text="VESTIDOS" />
         <Button fx:id="btnBlusas" alignment="CENTER" layoutX="816.0" layoutY="265.0" onAction="#mostrarBlusas" prefHeight="55.0" prefWidth="105.0" styleClass="aba-btn" text="BLUSAS" />
@@ -67,45 +76,4 @@
             </graphic>
         </Button>
 
-        <Button alignment="CENTER" layoutX="936.0" layoutY="365.0" onAction="#equiparSlot2" prefHeight="195.0" prefWidth="215.0" styleClass="slot-btn">
-            <graphic>
-                <ImageView fx:id="imgSlot2" fitHeight="160.0" fitWidth="180.0" preserveRatio="true" />
-            </graphic>
-        </Button>
-
-        <Button alignment="CENTER" layoutX="1167.0" layoutY="365.0" onAction="#equiparSlot3" prefHeight="195.0" prefWidth="215.0" styleClass="slot-btn">
-            <graphic>
-                <ImageView fx:id="imgSlot3" fitHeight="160.0" fitWidth="180.0" preserveRatio="true" />
-            </graphic>
-        </Button>
-
-        <!-- LINHA DE BAIXO (Y = 620) -->
-        <Button alignment="CENTER" layoutX="705.0" layoutY="620.0" onAction="#equiparSlot4" prefHeight="195.0" prefWidth="215.0" styleClass="slot-btn">
-            <graphic>
-                <ImageView fx:id="imgSlot4" fitHeight="160.0" fitWidth="180.0" preserveRatio="true" />
-            </graphic>
-        </Button>
-
-        <Button alignment="CENTER" layoutX="936.0" layoutY="620.0" onAction="#equiparSlot5" prefHeight="195.0" prefWidth="215.0" styleClass="slot-btn">
-            <graphic>
-                <ImageView fx:id="imgSlot5" fitHeight="160.0" fitWidth="180.0" preserveRatio="true" />
-            </graphic>
-        </Button>
-
-        <Button alignment="CENTER" layoutX="1167.0" layoutY="620.0" onAction="#equiparSlot6" prefHeight="195.0" prefWidth="215.0" styleClass="slot-btn">
-            <graphic>
-                <ImageView fx:id="imgSlot6" fitHeight="160.0" fitWidth="180.0" preserveRatio="true" />
-            </graphic>
-        </Button>
-
-        <!-- 6. Botão SALVAR LOOK -->
-        <Button fx:id="btnSalvarLook" 
-                layoutX="840.0" 
-                layoutY="840.0" 
-                onAction="#salvarLook" 
-                prefHeight="60.0" 
-                prefWidth="430.0" 
-                styleClass="salvar-btn" 
-                text="SALVAR LOOK" />
-    </children>
-</AnchorPane>
+        <Button alignment="CENTER" layoutX="936.0" layoutY="3

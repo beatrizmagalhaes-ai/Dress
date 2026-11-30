@@ -1,19 +1,30 @@
 package com.mycompany.jogo;
 
 import com.mycompany.jogo.dao.JogadorDAO;
+import com.mycompany.jogo.database.DatabaseConnection;
 import com.mycompany.jogo.model.Jogador;
 import javafx.fxml.FXML;
+import javafx.fxml.FXMLLoader;
 import javafx.geometry.HPos;
 import javafx.geometry.VPos;
+import javafx.scene.Parent;
+import javafx.scene.Scene;
+import javafx.scene.control.Alert;
 import javafx.scene.control.Label;
 import javafx.scene.image.Image;
 import javafx.scene.image.ImageView;
 import javafx.scene.layout.AnchorPane;
 import javafx.scene.layout.GridPane;
+import javafx.stage.Stage;
 
 import java.io.IOException;
 import java.io.InputStream;
+import java.sql.Connection;
+import java.sql.PreparedStatement;
+import java.sql.ResultSet;
+import java.sql.SQLException;
 import java.util.List;
+import java.util.Random;
 
 public class GameController {
 
@@ -23,6 +34,7 @@ public class GameController {
 
     @FXML private AnchorPane gamePane;
     @FXML private Label lblMoedas;
+    @FXML private Label lblDesafioAtual;
     @FXML private ImageView imgPersonagem;
     @FXML private ImageView imgRoupaEquipada;
     @FXML private GridPane gridItens;
@@ -38,6 +50,11 @@ public class GameController {
     private JogadorDAO jogadorDAO = new JogadorDAO();
     private Jogador jogadorLogado;
     private List<Roupa> roupasAtuais;
+
+    // Controle da Batalha / Desfile (Bloco 3)
+    private Roupa roupaAtualEquipada;
+    private int rodadaAtual = 1;
+    private String temaAtual = "GALA";
 
     @FXML
     public void initialize() {
@@ -72,8 +89,9 @@ public class GameController {
         // 4. Atualiza dados do banco
         atualizarDadosJogador();
 
-        // 5. Força o carregamento da categoria VESTIDOS ao iniciar
+        // 5. Carrega categoria inicial e atualiza o banner da rodada
         mostrarVestidos();
+        atualizarBannerDesafio();
     }
 
     private void configurarSlots() {
@@ -92,7 +110,6 @@ public class GameController {
     }
 
     private void ajustarPosicoes() {
-        // 1. Centraliza a boneca e desce para pisar no pedestal
         if (imgPersonagem != null) {
             imgPersonagem.setFitWidth(280);
             imgPersonagem.setFitHeight(520);
@@ -101,7 +118,6 @@ public class GameController {
             imgPersonagem.setTranslateY(55);
         }
 
-        // 2. Faz a roupa equipada acompanhar a posição exata da boneca
         if (imgRoupaEquipada != null && imgPersonagem != null) {
             imgRoupaEquipada.setFitWidth(imgPersonagem.getFitWidth());
             imgRoupaEquipada.setFitHeight(imgPersonagem.getFitHeight());
@@ -111,7 +127,6 @@ public class GameController {
             imgRoupaEquipada.toFront();
         }
 
-        // 3. Alinha o GridPane (as 6 caixas) dentro das molduras douradas
         if (gridItens != null) {
             gridItens.setTranslateX(14);
             gridItens.setTranslateY(4);
@@ -119,7 +134,6 @@ public class GameController {
             gridItens.setVgap(18);
         }
 
-        // 4. Ajusta o tamanho máximo dos ícones para caberem centralizados nos quadrados
         ImageView[] slots = {imgSlot1, imgSlot2, imgSlot3, imgSlot4, imgSlot5, imgSlot6};
         for (ImageView slot : slots) {
             if (slot != null) {
@@ -141,28 +155,46 @@ public class GameController {
 
     // --- FILTROS DE CATEGORIA ---
 
-    @FXML
-    private void mostrarVestidos() {
-        carregarCategoria("VESTIDO");
-    }
-
+    @FXML private void mostrarVestidos() { carregarCategoria("VESTIDO"); }
     @FXML private void mostrarBlusas() { carregarCategoria("BLUSA"); }
     @FXML private void mostrarCalcas() { carregarCategoria("CALCA"); }
     @FXML private void mostrarAcessorios() { carregarCategoria("ACESSORIO"); }
     @FXML private void mostrarSapatos() { carregarCategoria("SAPATO"); }
-    @FXML private void sairOuAbrirLoja() { carregarCategoria("CABELO"); }
 
     private void carregarCategoria(String categoria) {
         roupasAtuais = BancoDeRoupas.getRoupasPorCategoria(categoria);
-        System.out.println("Categoria carregada: " + categoria + " | Quantidade de roupas encontradas: " + roupasAtuais.size());
-        
         limparSlots();
 
         ImageView[] slots = {imgSlot1, imgSlot2, imgSlot3, imgSlot4, imgSlot5, imgSlot6};
-        
         for (int i = 0; i < roupasAtuais.size() && i < 6; i++) {
-            System.out.println("A carregar roupa " + i + " no slot: " + roupasAtuais.get(i).getCaminhoIcone());
             carregarImagem(slots[i], roupasAtuais.get(i).getCaminhoIcone());
+        }
+    }
+
+    // --- TELAS DO BLOCO 2 (LOJA, UPGRADES E INVENTÁRIO EM NOVO STAGE) ---
+
+    @FXML
+    private void sairOuAbrirLoja() throws IOException {
+        App.setRoot("loja");
+    }
+
+    @FXML
+    private void abrirUpgrades() throws IOException {
+        App.setRoot("upgrades");
+    }
+
+    @FXML
+    private void abrirInventario() {
+        try {
+            FXMLLoader loader = new FXMLLoader(getClass().getResource("inventario.fxml"));
+            Parent root = loader.load();
+            Stage stageInventario = new Stage();
+            stageInventario.setTitle("MBM Dress - Inventário de " + personagemAtual);
+            stageInventario.setScene(new Scene(root));
+            stageInventario.setResizable(false);
+            stageInventario.show();
+        } catch (IOException e) {
+            System.err.println("Erro ao abrir janela de inventário: " + e.getMessage());
         }
     }
 
@@ -178,6 +210,7 @@ public class GameController {
     private void vestirRoupa(int indice) {
         if (roupasAtuais != null && indice < roupasAtuais.size()) {
             Roupa roupaSelecionada = roupasAtuais.get(indice);
+            this.roupaAtualEquipada = roupaSelecionada;
             carregarImagem(imgRoupaEquipada, roupaSelecionada.getCaminhoVestida());
             if (imgRoupaEquipada != null) {
                 imgRoupaEquipada.setPreserveRatio(true);
@@ -196,41 +229,160 @@ public class GameController {
     }
 
     private void carregarImagem(ImageView container, String caminho) {
-        if (container == null) {
-            System.err.println("ERRO: O ImageView (slot) está NULO! Verifique o fx:id no FXML.");
-            return;
-        }
-        if (caminho == null || caminho.isEmpty()) return;
-
+        if (container == null || caminho == null || caminho.isEmpty()) return;
         try {
             InputStream is = getClass().getResourceAsStream(caminho);
-            if (is == null) {
-                System.err.println("ERRO: Ficheiro de imagem não encontrado no caminho: " + caminho);
+            if (is != null) {
+                container.setImage(new Image(is));
             } else {
-                Image img = new Image(is);
-                container.setImage(img);
-                System.out.println("Imagem carregada com sucesso em: " + caminho);
+                System.err.println("ERRO: Ficheiro de imagem não encontrado: " + caminho);
             }
         } catch (Exception e) {
-            System.err.println("Exceção ao carregar imagem: " + caminho);
             e.printStackTrace();
         }
     }
 
-    // --- SALVAR E VOLTAR ---
+    // --- SISTEMA DE BATALHA / DESFILE + BOSS FINAL (BLOCO 3) ---
+
+    private void atualizarBannerDesafio() {
+        if (lblDesafioAtual == null) return;
+        int meta = 25 + (rodadaAtual * 25);
+        String tituloRodada = (rodadaAtual == 4) ? "RODADA FINAL (BOSS)" : ("RODADA " + rodadaAtual + "/4");
+        lblDesafioAtual.setText(tituloRodada + "  |  TEMA: " + temaAtual + "  |  META: " + meta + " PTS");
+    }
+
+    private int buscarNivelUpgrade(String tipoUpgrade) {
+        if (jogadorLogado == null) return 1;
+        String sql = "SELECT nivel FROM upgrades WHERE jogador_id = ? AND tipo_upgrade = ?";
+        try (Connection conn = DatabaseConnection.getConnection();
+             PreparedStatement stmt = conn.prepareStatement(sql)) {
+            stmt.setInt(1, jogadorLogado.getId());
+            stmt.setString(2, tipoUpgrade);
+            ResultSet rs = stmt.executeQuery();
+            if (rs.next()) {
+                return rs.getInt("nivel");
+            }
+        } catch (SQLException e) {
+            System.err.println("Erro ao consultar upgrade: " + e.getMessage());
+        }
+        return 1;
+    }
+
+    private void registrarPartidaNoBanco(int pontuacaoFinal, int moedasGanhas) {
+        if (jogadorLogado == null) return;
+        String sqlPartida = "INSERT INTO partida (jogador_id, pontuacao_final, moedas_ganhas) VALUES (?, ?, ?)";
+        String sqlJogador = "UPDATE jogador SET moedas = ?, pontos_estilo = ? WHERE id = ?";
+
+        try (Connection conn = DatabaseConnection.getConnection()) {
+            try (PreparedStatement psPartida = conn.prepareStatement(sqlPartida)) {
+                psPartida.setInt(1, jogadorLogado.getId());
+                psPartida.setInt(2, pontuacaoFinal);
+                psPartida.setInt(3, moedasGanhas);
+                psPartida.executeUpdate();
+            }
+            try (PreparedStatement psJogador = conn.prepareStatement(sqlJogador)) {
+                psJogador.setInt(1, jogadorLogado.getMoedas());
+                psJogador.setInt(2, jogadorLogado.getPontosEstilo());
+                psJogador.setInt(3, jogadorLogado.getId());
+                psJogador.executeUpdate();
+            }
+        } catch (SQLException e) {
+            System.err.println("Erro ao registrar partida no banco: " + e.getMessage());
+        }
+    }
 
     @FXML
     private void salvarLook() {
-        if (jogadorLogado != null) {
-            int novasMoedas = jogadorLogado.getMoedas() + 100;
-            boolean atualizou = jogadorDAO.atualizarMoedas(jogadorLogado.getId(), novasMoedas);
-            
-            if (atualizou) {
-                jogadorLogado.setMoedas(novasMoedas);
-                lblMoedas.setText(String.valueOf(novasMoedas));
-                System.out.println("Look salvo com sucesso!");
+        if (jogadorLogado == null) return;
+
+        if (roupaAtualEquipada == null) {
+            Alert aviso = new Alert(Alert.AlertType.WARNING);
+            aviso.setTitle("Look Incompleto");
+            aviso.setHeaderText(null);
+            aviso.setContentText("Vista uma peça de roupa antes de entrar na passarela!");
+            aviso.showAndWait();
+            return;
+        }
+
+        // 1. Define o rival da rodada ou o Boss Final na rodada 4
+        String[] personagens = {"MARIANA", "MAYARA", "BEATRIZ", "MARCO"};
+        String rival = "ESTILISTA SUPREMA (BOSS)";
+        if (rodadaAtual < 4) {
+            for (String p : personagens) {
+                if (!p.equalsIgnoreCase(personagemAtual)) {
+                    rival = p;
+                    break;
+                }
             }
         }
+
+        // 2. Calcula pontuação considerando peça, tema e upgrades permanentes do jogador
+        int nivelCarisma = buscarNivelUpgrade("CARISMA");
+        int nivelPatrocinio = buscarNivelUpgrade("PATROCINIO");
+
+        int pontosBase = roupaAtualEquipada.getPontosEstilo();
+        boolean acertouTema = roupaAtualEquipada.getTema().equalsIgnoreCase(temaAtual);
+        int bonusTema = acertouTema ? 30 : 0;
+        int bonusCarisma = (nivelCarisma - 1) * 15;
+
+        int notaJogador = pontosBase + bonusTema + bonusCarisma;
+        int metaRival = 25 + (rodadaAtual * 25); // R1: 50 | R2: 75 | R3: 100 | Boss: 125
+
+        boolean venceu = notaJogador >= metaRival;
+        int bonusPatrocinio = (nivelPatrocinio - 1) * 50;
+        int moedasGanhas = venceu ? ((100 * rodadaAtual) + bonusPatrocinio) : 25;
+        int pontosGanhos = venceu ? notaJogador : (notaJogador / 2);
+
+        // 3. Atualiza jogador e grava histórico na tabela 'partida' (PostgreSQL)
+        int novoSaldo = jogadorLogado.getMoedas() + moedasGanhas;
+        int novosPontos = jogadorLogado.getPontosEstilo() + pontosGanhos;
+        jogadorLogado.setMoedas(novoSaldo);
+        jogadorLogado.setPontosEstilo(novosPontos);
+        lblMoedas.setText(String.valueOf(novoSaldo));
+        registrarPartidaNoBanco(pontosGanhos, moedasGanhas);
+
+        // 4. Sorteia o próximo tema e exibe o resultado da batalha
+        String[] temas = {"GALA", "CASUAL", "FESTA", "URBANO"};
+        String proximoTema = temas[new Random().nextInt(temas.length)];
+
+        Alert alert = new Alert(Alert.AlertType.INFORMATION);
+        if (venceu) {
+            if (rodadaAtual == 4) {
+                alert.setTitle("CAMPEÃ SUPREMA DO MBM DRESS!");
+                alert.setHeaderText("PARABÉNS! Você derrotou o BOSS FINAL (" + rival + ")!");
+                alert.setContentText(
+                    "Sua Nota Final: " + notaJogador + " pts  |  Nota do Boss: " + metaRival + " pts\n" +
+                    "Recompensa Máxima: +" + moedasGanhas + " moedas!\n\n" +
+                    "Você completou toda a temporada! Uma nova Run começará na Rodada 1."
+                );
+                rodadaAtual = 1;
+            } else {
+                alert.setTitle("VITÓRIA NA PASSARELA! (Rodada " + rodadaAtual + "/4)");
+                alert.setHeaderText(personagemAtual + " venceu " + rival + "!");
+                alert.setContentText(
+                    "Tema: " + temaAtual + (acertouTema ? " (+30 pts Bônus!)" : "") +
+                    (bonusCarisma > 0 ? " | Carisma: +" + bonusCarisma + " pts" : "") + "\n" +
+                    "Sua Nota: " + notaJogador + " pts  |  Meta do Rival: " + metaRival + " pts\n" +
+                    "Recompensa: +" + moedasGanhas + " moedas!\n\n" +
+                    "Avançando para a Rodada " + (rodadaAtual + 1) + "!"
+                );
+                rodadaAtual++;
+            }
+        } else {
+            alert.setTitle("FIM DA RUN - DERROTA!");
+            alert.setHeaderText(rival + " superou o seu look!");
+            alert.setContentText(
+                "Sua Nota: " + notaJogador + " pts  |  Nota Necessária: " + metaRival + " pts\n" +
+                "Ganhou +" + moedasGanhas + " moedas de consolação.\n\n" +
+                "Dica: Compre peças melhores na Loja ou evolua no Ateliê de Upgrades!\n" +
+                "A Run reiniciou na Rodada 1."
+            );
+            rodadaAtual = 1;
+        }
+
+        temaAtual = proximoTema;
+        atualizarBannerDesafio();
+        alert.showAndWait();
     }
 
     @FXML

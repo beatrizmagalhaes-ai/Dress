@@ -1,0 +1,68 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<?import javafx.scene.control.Button?>
+<?import javafx.scene.control.Label?>
+<?import javafx.scene.image.Image?>
+<?import javafx.scene.image.ImageView?>
+<?import javafx.scene.layout.AnchorPane?>
+<?import javafx.scene.layout.HBox?>
+<?import javafx.scene.layout.VBox?>
+
+<AnchorPane prefHeight="1080.0" prefWidth="1600.0"
+            xmlns="http://javafx.com/javafx/21"
+            xmlns:fx="http://javafx.com/fxml/1"
+            fx:controller="com.mycompany.jogo.UpgradesController">
+
+   <children>
+      <ImageView fitHeight="1080.0" fitWidth="1600.0" pickOnBounds="true" preserveRatio="false">
+         <image>
+            <Image url="@fundo.png" />
+         </image>
+      </ImageView>
+
+      <VBox alignment="CENTER" layoutX="300.0" layoutY="130.0" prefHeight="800.0" prefWidth="1000.0" spacing="30.0"
+            style="-fx-background-color: rgba(255,255,255,0.94); -fx-background-radius: 35; -fx-border-color: #8B2252; -fx-border-width: 5; -fx-border-radius: 35; -fx-padding: 40;">
+         <children>
+            <Label style="-fx-font-family: 'Arial Black'; -fx-font-size: 38px; -fx-text-fill: #8B2252;" text="ATELIÊ DE UPGRADES PERMANENTES" />
+            <Label fx:id="lblSaldoUpgrades" style="-fx-font-family: 'Arial Black'; -fx-font-size: 24px; -fx-text-fill: #E24875;" text="Saldo: 0 Moedas" />
+
+            <!-- UPGRADE 1: PATROCÍNIO -->
+            <HBox alignment="CENTER_LEFT" spacing="25.0" style="-fx-background-color: #FCE4EC; -fx-background-radius: 20; -fx-padding: 25;">
+               <children>
+                  <VBox prefWidth="600.0" spacing="8.0">
+                     <children>
+                        <Label fx:id="lblNivelPatrocinio" style="-fx-font-family: 'Arial Black'; -fx-font-size: 22px; -fx-text-fill: #8B2252;" text="Patrocínio VIP (Nível 1)" />
+                        <Label style="-fx-font-size: 17px; -fx-text-fill: #444444;" text="Aumenta em +50 moedas a recompensa ganha em cada desfile." />
+                     </children>
+                  </VBox>
+                  <Button fx:id="btnUpgradePatrocinio" mnemonicParsing="false" onAction="#evoluirPatrocinio"
+                          prefHeight="60.0" prefWidth="260.0"
+                          style="-fx-background-color: #E24875; -fx-text-fill: white; -fx-font-family: 'Arial Black'; -fx-font-size: 17px; -fx-background-radius: 25; -fx-cursor: hand;"
+                          text="EVOLUIR (300 Moedas)" />
+               </children>
+            </HBox>
+
+            <!-- UPGRADE 2: CARISMA -->
+            <HBox alignment="CENTER_LEFT" spacing="25.0" style="-fx-background-color: #FCE4EC; -fx-background-radius: 20; -fx-padding: 25;">
+               <children>
+                  <VBox prefWidth="600.0" spacing="8.0">
+                     <children>
+                        <Label fx:id="lblNivelCarisma" style="-fx-font-family: 'Arial Black'; -fx-font-size: 22px; -fx-text-fill: #8B2252;" text="Carisma de Passarela (Nível 1)" />
+                        <Label style="-fx-font-size: 17px; -fx-text-fill: #444444;" text="Concede +15 pontos de estilo extras em todas as batalhas." />
+                     </children>
+                  </VBox>
+                  <Button fx:id="btnUpgradeCarisma" mnemonicParsing="false" onAction="#evoluirCarisma"
+                          prefHeight="60.0" prefWidth="260.0"
+                          style="-fx-background-color: #E24875; -fx-text-fill: white; -fx-font-family: 'Arial Black'; -fx-font-size: 17px; -fx-background-radius: 25; -fx-cursor: hand;"
+                          text="EVOLUIR (300 Moedas)" />
+               </children>
+            </HBox>
+
+            <Button mnemonicParsing="false" onAction="#voltarParaCamarim"
+                    prefHeight="65.0" prefWidth="320.0"
+                    style="-fx-background-color: #8B2252; -fx-text-fill: white; -fx-font-family: 'Arial Black'; -fx-font-size: 20px; -fx-background-radius: 30; -fx-cursor: hand;"
+                    text="VOLTAR AO CAMARIM" />
+         </children>
+      </VBox>
+   </children>
+</AnchorPane>

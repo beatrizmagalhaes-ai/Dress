@@ -6,12 +6,13 @@
 <AnchorPane fx:id="rootPane" 
             prefHeight="1080.0" 
             prefWidth="1600.0" 
-            xmlns="http://javafx.com/javafx/21" 
+            stylesheets="@styles.css"
+            xmlns="http://javafx.com/javafx/13" 
             xmlns:fx="http://javafx.com/fxml/1" 
             fx:controller="com.mycompany.jogo.PrimaryController">
             
     <children>
-        <!-- Caixa 1: JOGAR (Subiu para 345) -->
+        <!-- Caixa 1: JOGAR -->
         <Button fx:id="btnJogar" 
                 layoutX="1080.0" 
                 layoutY="345.0" 
@@ -21,7 +22,7 @@
                 styleClass="transparent-btn" 
                 text="JOGAR" />
 
-        <!-- Caixa 2: RANKING (Subiu para 505) -->
+        <!-- Caixa 2: RANKING -->
         <Button fx:id="btnRanking" 
                 layoutX="1080.0" 
                 layoutY="505.0" 
@@ -31,7 +32,7 @@
                 styleClass="transparent-btn" 
                 text="RANKING" />
 
-        <!-- Caixa 3: CRÉDITOS (Subiu para 665) -->
+        <!-- Caixa 3: CRÉDITOS -->
         <Button fx:id="btnCreditos" 
                 layoutX="1080.0" 
                 layoutY="665.0" 
@@ -41,7 +42,7 @@
                 styleClass="transparent-btn" 
                 text="CRÉDITOS" />
 
-        <!-- Caixa 4: ENCERRAR (Subiu para 825) -->
+        <!-- Caixa 4: ENCERRAR -->
         <Button fx:id="btnEncerrar" 
                 layoutX="1080.0" 
                 layoutY="825.0" 

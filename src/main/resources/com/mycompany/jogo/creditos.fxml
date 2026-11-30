@@ -1,0 +1,27 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<?import javafx.scene.control.Button?>
+<?import javafx.scene.image.Image?>
+<?import javafx.scene.image.ImageView?>
+<?import javafx.scene.layout.AnchorPane?>
+
+<AnchorPane prefHeight="720.0" prefWidth="1280.0"
+            xmlns="http://javafx.com/javafx/17"
+            xmlns:fx="http://javafx.com/fxml/1"
+            fx:controller="com.mycompany.jogo.CreditosController">
+
+   <children>
+      <!-- Imagem de fundo completa dos Créditos -->
+      <ImageView fitHeight="720.0" fitWidth="1280.0" pickOnBounds="true" preserveRatio="false">
+         <image>
+            <Image url="@creditos.png" />
+         </image>
+      </ImageView>
+
+      <!-- Botão invisível posicionado em cima da setinha rosa no canto superior esquerdo -->
+      <Button layoutX="10.0" layoutY="15.0" mnemonicParsing="false"
+              onAction="#voltarParaMenu" opacity="0.0"
+              prefHeight="110.0" prefWidth="120.0"
+              style="-fx-cursor: hand;" text="voltar" />
+   </children>
+</AnchorPane>
