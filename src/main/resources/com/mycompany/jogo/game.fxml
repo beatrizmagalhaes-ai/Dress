@@ -4,168 +4,68 @@
 <?import javafx.scene.control.Label?>
 <?import javafx.scene.image.ImageView?>
 <?import javafx.scene.layout.AnchorPane?>
+<?import javafx.scene.layout.ColumnConstraints?>
+<?import javafx.scene.layout.GridPane?>
+<?import javafx.scene.layout.RowConstraints?>
+<?import javafx.scene.text.Font?>
 
-<AnchorPane fx:id="gamePane" 
-            prefHeight="1080.0" 
-            prefWidth="1600.0" 
-            styleClass="game-root"
-            stylesheets="@styles.css"
-            xmlns="http://javafx.com/javafx/13" 
-            xmlns:fx="http://javafx.com/fxml/1" 
-            fx:controller="com.mycompany.jogo.GameController">
-            
-    <children>
-        <!-- 1. Botão VOLTAR -->
-        <Button fx:id="btnVoltar" 
-                layoutX="120.0" 
-                layoutY="55.0" 
-                onAction="#voltarParaSelecao" 
-                prefHeight="110.0" 
-                prefWidth="110.0" 
-                styleClass="invisible-btn" />
+<AnchorPane fx:id="gamePane" maxHeight="1080.0" maxWidth="1600.0" minHeight="1080.0" minWidth="1600.0" prefHeight="1080.0" prefWidth="1600.0" xmlns="http://javafx.com/javafx/21" xmlns:fx="http://javafx.com/fxml/1" fx:controller="com.mycompany.jogo.GameController">
+   <children>
+      <!-- Botão Voltar para Seleção -->
+      <Button layoutX="62.0" layoutY="46.0" mnemonicParsing="false" onAction="#voltarParaSelecao" opacity="0.0" prefHeight="105.0" prefWidth="110.0" text="Voltar" />
 
-        <!-- Banner da Rodada / Tema / Boss -->
-        <Label fx:id="lblDesafioAtual"
-               alignment="CENTER"
-               layoutX="360.0"
-               layoutY="75.0"
-               prefHeight="55.0"
-               prefWidth="860.0"
-               style="-fx-background-color: rgba(255,255,255,0.88); -fx-background-radius: 25; -fx-border-color: #E24875; -fx-border-width: 2; -fx-border-radius: 25; -fx-text-fill: #8B2252; -fx-font-weight: bold; -fx-font-size: 20px;"
-               text="RODADA 1/4 • TEMA: GALA" />
+      <!-- Banner do Desafio abaixo da linha dourada e acima da cabeça da boneca -->
+      <Label fx:id="lblDesafioAtual" alignment="CENTER" layoutX="175.0" layoutY="185.0" prefWidth="310.0" style="-fx-background-color: rgba(255, 255, 255, 0.92); -fx-background-radius: 15; -fx-border-color: #d4a017; -fx-border-width: 2; -fx-border-radius: 15; -fx-padding: 6 10 6 10; -fx-text-fill: #5a189a; -fx-font-weight: bold; -fx-font-size: 13px;" text="RODADA 1/4 • TEMA: GALA&#10;RIVAL: Estagiária da Moda" textAlignment="CENTER" wrapText="true" />
 
-        <!-- 2. Contador de MOEDAS -->
-        <Label fx:id="lblMoedas" 
-               layoutX="1285.0" 
-               layoutY="80.0" 
-               prefHeight="60.0"  
-               prefWidth="180.0" 
-               styleClass="moedas-label" 
-               text="0" />
+      <!-- Moedas -->
+      <Label fx:id="lblMoedas" alignment="CENTER" layoutX="1165.0" layoutY="72.0" prefHeight="45.0" prefWidth="165.0" text="1000" textFill="WHITE">
+         <font>
+            <Font name="System Bold" size="28.0" />
+         </font>
+      </Label>
 
-        <!-- 3. PERSONAGEM NO PEDESTAL -->
-        <ImageView fx:id="imgPersonagem" 
-                   fitHeight="560.0" 
-                   fitWidth="280.0" 
-                   layoutX="258.0" 
-                   layoutY="348.0" 
-                   pickOnBounds="true" 
-                   preserveRatio="true" />
+      <!-- Camadas da Boneca (Posição Original no Pedestal) -->
+      <ImageView fx:id="imgPersonagem" fitHeight="690.0" fitWidth="380.0" layoutX="140.0" layoutY="265.0" pickOnBounds="true" preserveRatio="true" />
+      <ImageView fx:id="imgSapatoEquipado" fitHeight="690.0" fitWidth="380.0" layoutX="140.0" layoutY="265.0" pickOnBounds="true" preserveRatio="true" />
+      <ImageView fx:id="imgCalcaEquipada" fitHeight="690.0" fitWidth="380.0" layoutX="140.0" layoutY="265.0" pickOnBounds="true" preserveRatio="true" />
+      <ImageView fx:id="imgRoupaEquipada" fitHeight="690.0" fitWidth="380.0" layoutX="140.0" layoutY="265.0" pickOnBounds="true" preserveRatio="true" />
+      <ImageView fx:id="imgAcessorioEquipado" fitHeight="690.0" fitWidth="380.0" layoutX="140.0" layoutY="265.0" pickOnBounds="true" preserveRatio="true" />
 
-        <!-- 3.1 SAPATO SOBREPOSTO NO CORPO -->
-        <ImageView fx:id="imgSapatoEquipado" 
-                   fitHeight="560.0" 
-                   fitWidth="280.0" 
-                   layoutX="258.0" 
-                   layoutY="348.0" 
-                   mouseTransparent="true"
-                   pickOnBounds="true" 
-                   preserveRatio="true" />
+      <!-- Abas Superiores do Guarda-Roupa -->
+      <Button layoutX="680.0" layoutY="185.0" mnemonicParsing="false" onAction="#abrirUpgrades" opacity="0.0" prefHeight="35.0" prefWidth="210.0" text="Upgrades" />
+      <Button layoutX="1005.0" layoutY="185.0" mnemonicParsing="false" onAction="#abrirInventario" opacity="0.0" prefHeight="35.0" prefWidth="210.0" text="Inventário" />
 
-        <!-- 3.2 CALÇA SOBREPOSTA NO CORPO -->
-        <ImageView fx:id="imgCalcaEquipada" 
-                   fitHeight="560.0" 
-                   fitWidth="280.0" 
-                   layoutX="258.0" 
-                   layoutY="348.0" 
-                   mouseTransparent="true"
-                   pickOnBounds="true" 
-                   preserveRatio="true" />
+      <!-- Botões de Categoria -->
+      <Button fx:id="btnVestidos" layoutX="612.0" layoutY="255.0" mnemonicParsing="false" onAction="#mostrarVestidos" prefHeight="58.0" prefWidth="118.0" style="-fx-background-color: transparent; -fx-font-weight: bold; -fx-text-fill: #5a189a; -fx-font-size: 11px;" text="VESTIDOS" />
+      <Button fx:id="btnBlusas" layoutX="745.0" layoutY="255.0" mnemonicParsing="false" onAction="#mostrarBlusas" prefHeight="58.0" prefWidth="118.0" style="-fx-background-color: transparent; -fx-font-weight: bold; -fx-text-fill: #5a189a; -fx-font-size: 11px;" text="BLUSAS" />
+      <Button layoutX="878.0" layoutY="255.0" mnemonicParsing="false" onAction="#mostrarCalcas" prefHeight="58.0" prefWidth="118.0" style="-fx-background-color: transparent; -fx-font-weight: bold; -fx-text-fill: #5a189a; -fx-font-size: 11px;" text="CALÇAS" />
+      <Button layoutX="1010.0" layoutY="255.0" mnemonicParsing="false" onAction="#mostrarAcessorios" prefHeight="58.0" prefWidth="118.0" style="-fx-background-color: transparent; -fx-font-weight: bold; -fx-text-fill: #5a189a; -fx-font-size: 11px;" text="ACESSÓRIOS" />
+      <Button layoutX="1142.0" layoutY="255.0" mnemonicParsing="false" onAction="#mostrarSapatos" prefHeight="58.0" prefWidth="118.0" style="-fx-background-color: transparent; -fx-font-weight: bold; -fx-text-fill: #5a189a; -fx-font-size: 11px;" text="SAPATOS" />
+      <Button layoutX="1275.0" layoutY="255.0" mnemonicParsing="false" onAction="#sairOuAbrirLoja" prefHeight="58.0" prefWidth="118.0" style="-fx-background-color: transparent; -fx-font-weight: bold; -fx-text-fill: #5a189a; -fx-font-size: 11px;" text="LOJA" />
 
-        <!-- 3.3 BLUSA OU VESTIDO SOBREPOSTO NO CORPO -->
-        <ImageView fx:id="imgRoupaEquipada" 
-                   fitHeight="560.0" 
-                   fitWidth="280.0" 
-                   layoutX="258.0" 
-                   layoutY="348.0" 
-                   mouseTransparent="true"
-                   pickOnBounds="true" 
-                   preserveRatio="true" />
+      <!-- Grade de Roupas (6 Slots) -->
+      <GridPane fx:id="gridItens" hgap="28.0" layoutX="618.0" layoutY="348.0" prefHeight="490.0" prefWidth="765.0" vgap="24.0">
+        <columnConstraints>
+          <ColumnConstraints hgrow="SOMETIMES" minWidth="10.0" prefWidth="100.0" />
+          <ColumnConstraints hgrow="SOMETIMES" minWidth="10.0" prefWidth="100.0" />
+          <ColumnConstraints hgrow="SOMETIMES" minWidth="10.0" prefWidth="100.0" />
+        </columnConstraints>
+        <rowConstraints>
+          <RowConstraints minHeight="10.0" prefHeight="30.0" vgrow="SOMETIMES" />
+          <RowConstraints minHeight="10.0" prefHeight="30.0" vgrow="SOMETIMES" />
+        </rowConstraints>
+         <children>
+            <ImageView fx:id="imgSlot1" fitHeight="200.0" fitWidth="210.0" onMouseClicked="#equiparSlot1" pickOnBounds="true" preserveRatio="true" />
+            <ImageView fx:id="imgSlot2" fitHeight="200.0" fitWidth="210.0" onMouseClicked="#equiparSlot2" pickOnBounds="true" preserveRatio="true" GridPane.columnIndex="1" />
+            <ImageView fx:id="imgSlot3" fitHeight="200.0" fitWidth="210.0" onMouseClicked="#equiparSlot3" pickOnBounds="true" preserveRatio="true" GridPane.columnIndex="2" />
+            <ImageView fx:id="imgSlot4" fitHeight="200.0" fitWidth="210.0" onMouseClicked="#equiparSlot4" pickOnBounds="true" preserveRatio="true" GridPane.rowIndex="1" />
+            <ImageView fx:id="imgSlot5" fitHeight="200.0" fitWidth="210.0" onMouseClicked="#equiparSlot5" pickOnBounds="true" preserveRatio="true" GridPane.columnIndex="1" GridPane.rowIndex="1" />
+            <ImageView fx:id="imgSlot6" fitHeight="200.0" fitWidth="210.0" onMouseClicked="#equiparSlot6" pickOnBounds="true" preserveRatio="true" GridPane.columnIndex="2" GridPane.rowIndex="1" />
+         </children>
+      </GridPane>
 
-        <!-- 3.4 ACESSÓRIO SOBREPOSTO NO CORPO -->
-        <ImageView fx:id="imgAcessorioEquipado" 
-                   fitHeight="560.0" 
-                   fitWidth="280.0" 
-                   layoutX="258.0" 
-                   layoutY="348.0" 
-                   mouseTransparent="true"
-                   pickOnBounds="true" 
-                   preserveRatio="true" />
-
-        <!-- Botões do Bloco 2: Ateliê de Upgrades e Inventário -->
-        <Button fx:id="btnUpgrades" alignment="CENTER" layoutX="702.0" layoutY="195.0"
-                onAction="#abrirUpgrades" prefHeight="50.0" prefWidth="330.0"
-                styleClass="aba-btn" text="ATELIÊ DE UPGRADES" />
-
-        <Button fx:id="btnInventario" alignment="CENTER" layoutX="1047.0" layoutY="195.0"
-                onAction="#abrirInventario" prefHeight="50.0" prefWidth="330.0"
-                styleClass="aba-btn" text="MEU INVENTÁRIO" />
-
-        <!-- 4. Abas do Guarda-Roupa -->
-        <Button fx:id="btnVestidos" alignment="CENTER" layoutX="702.0" layoutY="265.0" onAction="#mostrarVestidos" prefHeight="55.0" prefWidth="105.0" styleClass="aba-btn" text="VESTIDOS" />
-        <Button fx:id="btnBlusas" alignment="CENTER" layoutX="822.0" layoutY="265.0" onAction="#mostrarBlusas" prefHeight="55.0" prefWidth="105.0" styleClass="aba-btn" text="BLUSAS" />
-        <Button fx:id="btnCalcas" alignment="CENTER" layoutX="942.0" layoutY="265.0" onAction="#mostrarCalcas" prefHeight="55.0" prefWidth="105.0" styleClass="aba-btn" text="CALÇAS" />
-        <Button fx:id="btnAcessorios" alignment="CENTER" layoutX="1062.0" layoutY="265.0" onAction="#mostrarAcessorios" prefHeight="55.0" prefWidth="105.0" styleClass="aba-btn" text="ACESSÓRIOS" />
-        <Button fx:id="btnSapatos" alignment="CENTER" layoutX="1182.0" layoutY="265.0" onAction="#mostrarSapatos" prefHeight="55.0" prefWidth="105.0" styleClass="aba-btn" text="SAPATOS" />
-        <Button fx:id="btnSairLoja" alignment="CENTER" layoutX="1302.0" layoutY="265.0" onAction="#sairOuAbrirLoja" prefHeight="55.0" prefWidth="105.0" styleClass="aba-btn" text="LOJA" />
-
-        <!-- 5. Guarda-Roupa: 6 Slots Posicionados no Centro de Cada Moldura -->
-        <!-- LINHA DE CIMA (Y = 365) -->
-        <Button alignment="CENTER" layoutX="705.0" layoutY="365.0" onAction="#equiparSlot1" prefHeight="195.0" prefWidth="215.0" styleClass="slot-btn">
-            <graphic>
-                <ImageView fx:id="imgSlot1" fitHeight="160.0" fitWidth="180.0" preserveRatio="true" />
-            </graphic>
-        </Button>
-
-        <Button alignment="CENTER" layoutX="972.0" layoutY="365.0" onAction="#equiparSlot2" prefHeight="195.0" prefWidth="215.0" styleClass="slot-btn">
-            <graphic>
-                <ImageView fx:id="imgSlot2" fitHeight="160.0" fitWidth="180.0" preserveRatio="true" />
-            </graphic>
-        </Button>
-
-        <Button alignment="CENTER" layoutX="1256.0" layoutY="365.0" onAction="#equiparSlot3" prefHeight="195.0" prefWidth="215.0" styleClass="slot-btn">
-            <graphic>
-                <ImageView fx:id="imgSlot3" fitHeight="160.0" fitWidth="180.0" preserveRatio="true" />
-            </graphic>
-        </Button>
-
-        <!-- LINHA DE BAIXO (Y = 620) -->
-        <Button alignment="CENTER" layoutX="705.0" layoutY="620.0" onAction="#equiparSlot4" prefHeight="195.0" prefWidth="215.0" styleClass="slot-btn">
-            <graphic>
-                <ImageView fx:id="imgSlot4" fitHeight="160.0" fitWidth="180.0" preserveRatio="true" />
-            </graphic>
-        </Button>
-
-        <Button alignment="CENTER" layoutX="972.0" layoutY="620.0" onAction="#equiparSlot5" prefHeight="195.0" prefWidth="215.0" styleClass="slot-btn">
-            <graphic>
-                <ImageView fx:id="imgSlot5" fitHeight="160.0" fitWidth="180.0" preserveRatio="true" />
-            </graphic>
-        </Button>
-
-        <Button alignment="CENTER" layoutX="1256.0" layoutY="620.0" onAction="#equiparSlot6" prefHeight="195.0" prefWidth="215.0" styleClass="slot-btn">
-            <graphic>
-                <ImageView fx:id="imgSlot6" fitHeight="160.0" fitWidth="180.0" preserveRatio="true" />
-            </graphic>
-        </Button>
-
-        <!-- 6. Botão SALVAR LOOK (dentro da moldura dourada) -->
-        <Button fx:id="btnSalvarLook" 
-                layoutX="840.0" 
-                layoutY="840.0" 
-                onAction="#salvarLook" 
-                prefHeight="60.0" 
-                prefWidth="430.0" 
-                styleClass="salvar-btn" 
-                text="SALVAR LOOK" />
-
-        <!-- 7. Botão IR PARA O DESFILE (abaixo da moldura dourada) -->
-        <Button fx:id="btnIrParaDesfile"
-                layoutX="885.0"
-                layoutY="918.0"
-                onAction="#irParaDesfile"
-                prefHeight="50.0"
-                prefWidth="340.0"
-                style="-fx-background-color: #E24875; -fx-text-fill: white; -fx-font-family: 'Arial Black'; -fx-font-size: 16px; -fx-background-radius: 25; -fx-border-color: #FFD700; -fx-border-width: 2.5; -fx-border-radius: 25; -fx-cursor: hand;"
-                text="IR PARA O DESFILE ✨" />
-    </children>
+      <!-- Botões Inferiores -->
+      <Button layoutX="870.0" layoutY="842.0" mnemonicParsing="false" onAction="#salvarLook" opacity="0.0" prefHeight="40.0" prefWidth="250.0" text="SALVAR LOOK" />
+      <Button fx:id="btnIrParaDesfile" layoutX="805.0" layoutY="895.0" mnemonicParsing="false" onAction="#irParaDesfile" opacity="0.0" prefHeight="55.0" prefWidth="385.0" text="IR PARA O DESFILE" />
+   </children>
 </AnchorPane>
