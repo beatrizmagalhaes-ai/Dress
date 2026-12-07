@@ -67,6 +67,20 @@ public class LojaController {
         }
     }
 
+    private boolean jogadorJaPossuiItem(int jogadorId, int itemId) {
+        String sql = "SELECT 1 FROM inventario WHERE jogador_id = ? AND item_id = ?";
+        try (Connection conn = DatabaseConnection.getConnection();
+             PreparedStatement stmt = conn.prepareStatement(sql)) {
+            stmt.setInt(1, jogadorId);
+            stmt.setInt(2, itemId);
+            ResultSet rs = stmt.executeQuery();
+            return rs.next();
+        } catch (SQLException e) {
+            System.err.println("Erro ao verificar inventário: " + e.getMessage());
+            return false;
+        }
+    }
+
     @FXML
     private void comprarItemSelecionado() {
         int indice = listaItensLoja.getSelectionModel().getSelectedIndex();
@@ -75,12 +89,21 @@ public class LojaController {
             return;
         }
 
+        // Recarrega saldo atualizado do banco antes de validar
+        jogadorLogado = jogadorDAO.buscarPorNome(GameController.personagemAtual);
+
         int itemId = idsItens.get(indice);
         int preco = precosItens.get(indice);
         String nomeItem = nomesItens.get(indice);
 
+        if (jogadorJaPossuiItem(jogadorLogado.getId(), itemId)) {
+            mostrarAlerta(Alert.AlertType.INFORMATION, "Item Já Adquirido", "Você já possui " + nomeItem + " no seu inventário!");
+            return;
+        }
+
         if (jogadorLogado.getMoedas() < preco) {
-            mostrarAlerta(Alert.AlertType.ERROR, "Saldo Insuficiente", "Você não tem moedas suficientes para comprar " + nomeItem + ".");
+            mostrarAlerta(Alert.AlertType.ERROR, "Saldo Insuficiente",
+                    "Você tem " + jogadorLogado.getMoedas() + " moedas, mas " + nomeItem + " custa " + preco + " moedas.\nVença mais desfiles para ganhar dinheiro!");
             return;
         }
 
@@ -97,7 +120,8 @@ public class LojaController {
             jogadorLogado.setMoedas(novoSaldo);
             atualizarSaldoTela();
 
-            mostrarAlerta(Alert.AlertType.INFORMATION, "Compra Realizada!", "Você adquiriu: " + nomeItem + "!\nConfira no seu Inventário.");
+            mostrarAlerta(Alert.AlertType.INFORMATION, "Compra Realizada!",
+                    "Você adquiriu: " + nomeItem + " (-" + preco + " moedas)!\nSaldo restante: " + novoSaldo + " moedas.");
         } catch (SQLException e) {
             mostrarAlerta(Alert.AlertType.ERROR, "Erro no Banco", "Não foi possível registrar a compra: " + e.getMessage());
         }

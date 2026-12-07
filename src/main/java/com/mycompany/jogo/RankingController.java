@@ -33,7 +33,7 @@ public class RankingController {
 
     @FXML
     private void initialize() {
-        rankingAtual = jogadorDAO.obterRankingPorMoedas();
+        rankingAtual = jogadorDAO.obterRankingPorPontos();
         atualizarPodioNaTela();
     }
 

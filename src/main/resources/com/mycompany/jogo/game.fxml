@@ -92,7 +92,7 @@
                    pickOnBounds="true" 
                    preserveRatio="true" />
 
-        <!-- Botões do Bloco 2: Ateliê de Upgrades e Inventário em janela separada -->
+        <!-- Botões do Bloco 2: Ateliê de Upgrades e Inventário -->
         <Button fx:id="btnUpgrades" alignment="CENTER" layoutX="702.0" layoutY="195.0"
                 onAction="#abrirUpgrades" prefHeight="50.0" prefWidth="330.0"
                 styleClass="aba-btn" text="ATELIÊ DE UPGRADES" />
@@ -148,7 +148,7 @@
             </graphic>
         </Button>
 
-        <!-- 6. Botão SALVAR LOOK -->
+        <!-- 6. Botão SALVAR LOOK (dentro da moldura dourada) -->
         <Button fx:id="btnSalvarLook" 
                 layoutX="840.0" 
                 layoutY="840.0" 
@@ -157,5 +157,15 @@
                 prefWidth="430.0" 
                 styleClass="salvar-btn" 
                 text="SALVAR LOOK" />
+
+        <!-- 7. Botão IR PARA O DESFILE (abaixo da moldura dourada) -->
+        <Button fx:id="btnIrParaDesfile"
+                layoutX="885.0"
+                layoutY="918.0"
+                onAction="#irParaDesfile"
+                prefHeight="50.0"
+                prefWidth="340.0"
+                style="-fx-background-color: #E24875; -fx-text-fill: white; -fx-font-family: 'Arial Black'; -fx-font-size: 16px; -fx-background-radius: 25; -fx-border-color: #FFD700; -fx-border-width: 2.5; -fx-border-radius: 25; -fx-cursor: hand;"
+                text="IR PARA O DESFILE ✨" />
     </children>
 </AnchorPane>

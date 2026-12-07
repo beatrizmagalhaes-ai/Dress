@@ -10,6 +10,7 @@ import javafx.geometry.VPos;
 import javafx.scene.Parent;
 import javafx.scene.Scene;
 import javafx.scene.control.Alert;
+import javafx.scene.control.Button;
 import javafx.scene.control.Label;
 import javafx.scene.image.Image;
 import javafx.scene.image.ImageView;
@@ -43,6 +44,9 @@ public class GameController {
 
     @FXML private GridPane gridItens;
 
+    // Botão opcional para ir ao desfile após salvar o look
+    @FXML private Button btnIrParaDesfile;
+
     // Ícones dos 6 slots do guarda-roupa
     @FXML private ImageView imgSlot1;
     @FXML private ImageView imgSlot2;
@@ -55,15 +59,18 @@ public class GameController {
     private Jogador jogadorLogado;
     private List<Roupa> roupasAtuais;
 
-    // Controle da Batalha / Desfile (Bloco 3)
-    private int rodadaAtual = 1;
-    private String temaAtual = "GALA";
+    // Controle de Rodada e Tema
+    public static int rodadaAtual = 1;
+    public static String temaAtual = "GALA";
 
     // Controle do que está vestido em cada camada
     private Roupa sapatoAtual = null;
     private Roupa calcaAtual = null;
     private Roupa roupaCimaAtual = null; // Blusa ou Vestido
     private Roupa acessorioAtual = null;
+
+    // Controle se o jogador já salvou o look atual antes de desfilar
+    private boolean lookSalvo = false;
 
     @FXML
     public void initialize() {
@@ -87,7 +94,7 @@ public class GameController {
         configurarCamadas();
         configurarSlots();
 
-        // 4. Atualiza dados do banco
+        // 4. Atualiza saldo de moedas diretamente do PostgreSQL
         atualizarDadosJogador();
 
         // 5. Inicia na aba de Vestidos e atualiza o banner da rodada
@@ -196,8 +203,7 @@ public class GameController {
     private void atualizarBannerDesafio() {
         if (lblDesafioAtual == null) return;
         String rival = getNomeRival();
-        int meta = 25 + (rodadaAtual * 25);
-        lblDesafioAtual.setText("RODADA " + rodadaAtual + "/4 • TEMA: " + temaAtual + " • RIVAL: " + rival + " (" + meta + " PTS)");
+        lblDesafioAtual.setText("RODADA " + rodadaAtual + "/4 • TEMA: " + temaAtual + " • RIVAL: " + rival);
     }
 
     private String getNomeRival() {
@@ -227,7 +233,7 @@ public class GameController {
         }
     }
 
-    // --- TELAS DO BLOCO 2 (LOJA, UPGRADES E INVENTÁRIO EM NOVO STAGE) ---
+    // --- TELAS DO BLOCO 2 (LOJA, UPGRADES E INVENTÁRIO) ---
 
     @FXML
     private void sairOuAbrirLoja() throws IOException {
@@ -268,6 +274,9 @@ public class GameController {
 
         Roupa selecionada = roupasAtuais.get(indice);
         String categoria = selecionada.getCategoria().toUpperCase();
+
+        // Se trocar alguma peça, precisa salvar o look novamente
+        lookSalvo = false;
 
         switch (categoria) {
             case "SAPATO":
@@ -369,36 +378,14 @@ public class GameController {
         return 1;
     }
 
-    private void registrarPartidaNoBanco(int pontosGanhos, int moedasGanhas) {
-        if (jogadorLogado == null) return;
-        String sqlPartida = "INSERT INTO partida (id_jogador, tema, pontuacao_final, moedas_ganhas) VALUES (?, ?, ?, ?)";
-        String sqlJogador = "UPDATE jogador SET moedas = ?, pontos_estilo = ? WHERE id = ?";
-        try (Connection conn = DatabaseConnection.getConnection()) {
-            try (PreparedStatement stmtP = conn.prepareStatement(sqlPartida)) {
-                stmtP.setInt(1, jogadorLogado.getId());
-                stmtP.setString(2, temaAtual);
-                stmtP.setInt(3, pontosGanhos);
-                stmtP.setInt(4, moedasGanhas);
-                stmtP.executeUpdate();
-            }
-            try (PreparedStatement stmtJ = conn.prepareStatement(sqlJogador)) {
-                stmtJ.setInt(1, jogadorLogado.getMoedas());
-                stmtJ.setInt(2, jogadorLogado.getPontosEstilo());
-                stmtJ.setInt(3, jogadorLogado.getId());
-                stmtJ.executeUpdate();
-            }
-        } catch (SQLException e) {
-            System.err.println("Erro ao registrar partida no banco: " + e.getMessage());
-        }
-    }
-
     @FXML
     private void voltarParaSelecao() throws IOException {
         App.setRoot("secondary");
     }
 
+    // PASSO 1: Apenas salva o look e mostra a pontuação prévia (NÃO vai direto para o desfile)
     @FXML
-    private void salvarLook() throws IOException {
+    private void salvarLook() {
         boolean temAlgumaRoupa = (sapatoAtual != null) ||
                                  (calcaAtual != null) ||
                                  (roupaCimaAtual != null) ||
@@ -408,102 +395,67 @@ public class GameController {
             Alert aviso = new Alert(Alert.AlertType.WARNING);
             aviso.setTitle("Look Incompleto");
             aviso.setHeaderText("Escolha pelo menos uma peça de roupa!");
-            aviso.setContentText("Vista um vestido, blusa, calça ou acessório antes de entrar na passarela.");
+            aviso.setContentText("Vista um vestido, blusa, calça, sapato ou acessório antes de salvar o look.");
             aviso.showAndWait();
             return;
         }
 
-        // 1. Calcula pontuação considerando todas as peças vestidas, tema e upgrades
-        int nivelCarisma = buscarNivelUpgrade("CARISMA");
-        int nivelPatrocinio = buscarNivelUpgrade("PATROCINIO");
-
-        int pontosBase = 0;
+        // Calcula a pontuação do look montado
+        int pontosPecas = 0;
         boolean acertouTema = false;
-        Roupa[] pecasVestidas = {roupaCimaAtual, calcaAtual, sapatoAtual, acessorioAtual};
-        for (Roupa peca : pecasVestidas) {
-            if (peca != null) {
-                pontosBase += peca.getPontosEstilo();
-                if (peca.getTema().equalsIgnoreCase(temaAtual)) {
+        Roupa[] pecas = {roupaCimaAtual, calcaAtual, sapatoAtual, acessorioAtual};
+        for (Roupa r : pecas) {
+            if (r != null) {
+                pontosPecas += r.getPontosEstilo();
+                if (temaAtual != null && temaAtual.equalsIgnoreCase(r.getTema())) {
                     acertouTema = true;
                 }
             }
         }
 
-        int bonusTema = acertouTema ? 30 : 0;
+        int nivelCarisma = buscarNivelUpgrade("CARISMA");
+        int bonusTema = acertouTema ? 25 : 0;
         int bonusCarisma = (nivelCarisma - 1) * 15;
-        int notaJogador = pontosBase + bonusTema + bonusCarisma;
-        int metaRival = 25 + (rodadaAtual * 25); // R1: 50 | R2: 75 | R3: 100 | Boss: 125
-        String rival = getNomeRival();
+        int pontuacaoLook = pontosPecas + bonusTema + bonusCarisma;
 
-        boolean venceu = notaJogador >= metaRival;
-        int bonusPatrocinio = (nivelPatrocinio - 1) * 50;
-        int moedasGanhas = venceu ? ((100 * rodadaAtual) + bonusPatrocinio) : 25;
-        int pontosGanhos = venceu ? notaJogador : (notaJogador / 2);
-
-        // 2. Atualiza jogador e grava histórico no PostgreSQL
-        if (jogadorLogado != null) {
-            int novoSaldo = jogadorLogado.getMoedas() + moedasGanhas;
-            int novosPontos = jogadorLogado.getPontosEstilo() + pontosGanhos;
-            jogadorLogado.setMoedas(novoSaldo);
-            jogadorLogado.setPontosEstilo(novosPontos);
-            lblMoedas.setText(String.valueOf(novoSaldo));
-            registrarPartidaNoBanco(pontosGanhos, moedasGanhas);
-        }
-
-        // 3. Passa o estado atual do personagem para o DesfileController
+        // Guarda o look preparado para o Desfile
         DesfileController.bonecoJogador = getImagemBonecoLimpo();
-        if (roupaCimaAtual != null) {
-            DesfileController.roupaJogador = roupaCimaAtual;
-        } else if (calcaAtual != null) {
-            DesfileController.roupaJogador = calcaAtual;
-        } else {
-            DesfileController.roupaJogador = null;
+        DesfileController.roupaJogador = roupaCimaAtual;
+        DesfileController.calcaJogador = calcaAtual;
+        DesfileController.sapatoJogador = sapatoAtual;
+        DesfileController.acessorioJogador = acessorioAtual;
+        DesfileController.temaRodada = temaAtual;
+
+        lookSalvo = true;
+
+        Alert confirmado = new Alert(Alert.AlertType.INFORMATION);
+        confirmado.setTitle("Look Salvo com Sucesso!");
+        confirmado.setHeaderText("O look de " + personagemAtual + " está pronto para a passarela!");
+        confirmado.setContentText(
+            "Pontuação Base do Look: " + pontuacaoLook + " pts\n" +
+            (acertouTema ? "• Bônus de Tema (" + temaAtual + "): +25 pts incluído!\n" : "") +
+            "\nAgora clique em 'IR PARA O DESFILE' quando quiser competir!"
+        );
+        confirmado.showAndWait();
+    }
+
+    // PASSO 2: Vai para a tela do Desfile somente depois que o look foi salvo
+    @FXML
+    private void irParaDesfile() throws IOException {
+        if (!lookSalvo) {
+            Alert aviso = new Alert(Alert.AlertType.WARNING);
+            aviso.setTitle("Salve o Look Primeiro");
+            aviso.setHeaderText("Você ainda não salvou seu look!");
+            aviso.setContentText("Vista seu personagem e clique em 'SALVAR LOOK' antes de ir para o desfile.");
+            aviso.showAndWait();
+            return;
         }
 
-        // 4. Sorteia o próximo tema e exibe o resultado da batalha
+        // Sorteia o próximo tema para quando voltar ao vestiário
         String[] temas = {"GALA", "CASUAL", "FESTA", "URBANO"};
-        String proximoTema = temas[new Random().nextInt(temas.length)];
+        temaAtual = temas[new Random().nextInt(temas.length)];
+        lookSalvo = false;
 
-        Alert alert = new Alert(Alert.AlertType.INFORMATION);
-        if (venceu) {
-            if (rodadaAtual == 4) {
-                alert.setTitle("CAMPEÃ SUPREMA DO MBM DRESS!");
-                alert.setHeaderText("PARABÉNS! Você derrotou o BOSS FINAL (" + rival + ")!");
-                alert.setContentText(
-                    "Sua Nota Final: " + notaJogador + " pts  |  Nota do Boss: " + metaRival + " pts\n" +
-                    "Recompensa Máxima: +" + moedasGanhas + " moedas!\n\n" +
-                    "Você completou toda a temporada! Uma nova Run começará na Rodada 1."
-                );
-                rodadaAtual = 1;
-            } else {
-                alert.setTitle("VITÓRIA NA PASSARELA! (Rodada " + rodadaAtual + "/4)");
-                alert.setHeaderText(personagemAtual + " venceu " + rival + "!");
-                alert.setContentText(
-                    "Tema: " + temaAtual + (acertouTema ? " (+30 pts Bônus!)" : "") +
-                    (bonusCarisma > 0 ? " | Carisma: +" + bonusCarisma + " pts" : "") + "\n" +
-                    "Sua Nota: " + notaJogador + " pts  |  Meta do Rival: " + metaRival + " pts\n" +
-                    "Recompensa: +" + moedasGanhas + " moedas!\n\n" +
-                    "Avançando para a Rodada " + (rodadaAtual + 1) + "!"
-                );
-                rodadaAtual++;
-            }
-        } else {
-            alert.setTitle("FIM DA RUN - DERROTA!");
-            alert.setHeaderText(rival + " superou o seu look!");
-            alert.setContentText(
-                "Sua Nota: " + notaJogador + " pts  |  Nota Necessária: " + metaRival + " pts\n" +
-                "Ganhou +" + moedasGanhas + " moedas de consolação.\n\n" +
-                "Dica: Compre peças melhores na Loja ou evolua no Ateliê de Upgrades!\n" +
-                "A Run reiniciou na Rodada 1."
-            );
-            rodadaAtual = 1;
-        }
-
-        temaAtual = proximoTema;
-        atualizarBannerDesafio();
-        alert.showAndWait();
-
-        // 5. Abre a tela do desfile
         App.setRoot("desfile");
     }
 }
