@@ -1,7 +1,7 @@
 module com.mycompany.jogo {
     requires javafx.controls;
     requires javafx.fxml;
-    requires java.sql; // Permite o uso do JDBC/PostgreSQL
+    requires java.sql;
     requires java.desktop;
 
     opens com.mycompany.jogo to javafx.fxml;

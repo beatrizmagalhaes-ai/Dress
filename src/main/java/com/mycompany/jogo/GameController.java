@@ -2,18 +2,23 @@ package com.mycompany.jogo;
 
 import com.mycompany.jogo.dao.JogadorDAO;
 import com.mycompany.jogo.model.Jogador;
+import javafx.application.Platform;
 import javafx.fxml.FXML;
 import javafx.geometry.HPos;
+import javafx.geometry.Rectangle2D;
 import javafx.geometry.VPos;
+import javafx.scene.Node;
 import javafx.scene.control.Button;
 import javafx.scene.control.Label;
 import javafx.scene.image.Image;
 import javafx.scene.image.ImageView;
+import javafx.scene.image.PixelReader;
 import javafx.scene.layout.AnchorPane;
 import javafx.scene.layout.GridPane;
 
 import java.io.IOException;
 import java.io.InputStream;
+import java.util.ArrayList;
 import java.util.List;
 
 public class GameController {
@@ -23,14 +28,17 @@ public class GameController {
     public static String imagemBonecoAtual = "mayaraBase.png";
 
     @FXML private AnchorPane gamePane;
+    @FXML private Button btnVoltar;
     @FXML private Label lblMoedas;
 
-    // Botões das abas (caso estejam como Button no game.fxml com esses fx:id)
+    // Botões das abas
     @FXML private Button btnVestidos;
     @FXML private Button btnBlusas;
     @FXML private Button btnCalcas;
     @FXML private Button btnAcessorios;
     @FXML private Button btnSapatos;
+    @FXML private Button btnSairLoja;
+    @FXML private Button btnSalvarLook;
 
     // Camadas do personagem (da mais baixa para a mais alta)
     @FXML private ImageView imgPersonagem;
@@ -89,6 +97,128 @@ public class GameController {
 
         // 6. Inicia na primeira aba (Vestidos para meninas / Conjuntos para o Marco)
         mostrarVestidos();
+
+        // 7. Responsividade automática para qualquer resolução de janela
+        gamePane.widthProperty().addListener((obs, o, n) -> reposicionarElementos());
+        gamePane.heightProperty().addListener((obs, o, n) -> reposicionarElementos());
+        Platform.runLater(this::reposicionarElementos);
+    }
+
+    private void reposicionarElementos() {
+        double w = gamePane.getWidth();
+        double h = gamePane.getHeight();
+        if (w <= 0 || h <= 0) return;
+
+        // 1. Botão Voltar (seta rosa no canto superior esquerdo)
+        if (btnVoltar != null) {
+            btnVoltar.setLayoutX(w * 0.040);
+            btnVoltar.setLayoutY(h * 0.055);
+            btnVoltar.setPrefWidth(w * 0.095);
+            btnVoltar.setPrefHeight(h * 0.125);
+        }
+
+        // 2. Contador de Moedas (topo direito)
+        if (lblMoedas != null) {
+            lblMoedas.setLayoutX(w * 0.790);
+            lblMoedas.setLayoutY(h * 0.085);
+            lblMoedas.setPrefWidth(w * 0.145);
+            lblMoedas.setPrefHeight(h * 0.075);
+            lblMoedas.setStyle(String.format("-fx-font-size: %.1fpx; -fx-alignment: center;", Math.max(12, w * 0.022)));
+        }
+
+        // 3. Boneco ancorado pelos pés no centro do pedestal rosa em qualquer tamanho de janela
+        double maxW = w * 0.240;
+        double maxH = h * 0.560;
+        double centroPedestalX = w * 0.220;
+        double basePedestalY = h * 0.905;
+
+        double realW = maxW;
+        double realH = maxH;
+        if (imgPersonagem != null && imgPersonagem.getImage() != null && imgPersonagem.getImage().getHeight() > 0) {
+            double ratio = imgPersonagem.getImage().getWidth() / imgPersonagem.getImage().getHeight();
+            realW = Math.min(maxW, maxH * ratio);
+            realH = realW / ratio;
+        }
+
+        double bonecoX = centroPedestalX - (realW / 2.0);
+        double bonecoY = basePedestalY - realH;
+
+        ImageView[] camadas = {
+            imgPersonagem, imgSapatoEquipado, imgCalcaEquipada, imgRoupaEquipada, imgAcessorioEquipado
+        };
+        for (ImageView camada : camadas) {
+            if (camada != null) {
+                camada.setLayoutX(bonecoX);
+                camada.setLayoutY(bonecoY);
+                camada.setFitWidth(realW);
+                camada.setFitHeight(realH);
+            }
+        }
+
+        // 4. As 6 Abas do Guarda-Roupa (centralizadas verticalmente dentro das 6 pílulas superiores)
+        Button[] abas = {btnVestidos, btnBlusas, btnCalcas, btnAcessorios, btnSapatos, btnSairLoja};
+        double[] abasX = {0.420, 0.506, 0.592, 0.678, 0.764, 0.850};
+        double abaY = h * 0.244;
+        double abaW = w * 0.080;
+        double abaH = h * 0.058;
+        double fonteAba = Math.max(7, w * 0.0085);
+        String estiloAba = String.format(
+            "-fx-font-size: %.1fpx; -fx-padding: 0 2px 0 2px; -fx-alignment: center;",
+            fonteAba
+        );
+
+        for (int i = 0; i < abas.length; i++) {
+            if (abas[i] != null) {
+                abas[i].setLayoutX(w * abasX[i]);
+                abas[i].setLayoutY(abaY);
+                abas[i].setPrefWidth(abaW);
+                abas[i].setPrefHeight(abaH);
+                abas[i].setStyle(estiloAba);
+            }
+        }
+
+        // 5. Os 6 Slots do Guarda-Roupa (2 linhas x 3 colunas dentro das molduras douradas)
+        List<Button> botoesSlot = new ArrayList<>();
+        for (Node node : gamePane.getChildren()) {
+            if (node instanceof Button && node.getStyleClass().contains("slot-btn")) {
+                botoesSlot.add((Button) node);
+            }
+        }
+
+        double[] colsX = {0.422, 0.595, 0.768};
+        double[] rowsY = {0.355, 0.590};
+        double slotW = w * 0.162;
+        double slotH = h * 0.215;
+
+        ImageView[] imgsSlot = {imgSlot1, imgSlot2, imgSlot3, imgSlot4, imgSlot5, imgSlot6};
+        for (int i = 0; i < botoesSlot.size() && i < 6; i++) {
+            int col = i % 3;
+            int row = i / 3;
+            Button b = botoesSlot.get(i);
+            b.setLayoutX(w * colsX[col]);
+            b.setLayoutY(h * rowsY[row]);
+            b.setPrefWidth(slotW);
+            b.setPrefHeight(slotH);
+            b.setStyle("-fx-padding: 0;");
+
+            if (imgsSlot[i] != null) {
+                imgsSlot[i].setFitWidth(slotW * 0.82);
+                imgsSlot[i].setFitHeight(slotH * 0.85);
+            }
+        }
+
+        // 6. Botão SALVAR LOOK (centralizado na barra rosa inferior)
+        if (btnSalvarLook != null) {
+            btnSalvarLook.setLayoutX(w * 0.525);
+            btnSalvarLook.setLayoutY(h * 0.844);
+            btnSalvarLook.setPrefWidth(w * 0.305);
+            btnSalvarLook.setPrefHeight(h * 0.068);
+            double fonteSalvar = Math.max(10, w * 0.0155);
+            btnSalvarLook.setStyle(String.format(
+                "-fx-font-size: %.1fpx; -fx-padding: 0 4px 0 4px; -fx-alignment: center;",
+                fonteSalvar
+            ));
+        }
     }
 
     private void configurarNomesAbas() {
@@ -151,6 +281,7 @@ public class GameController {
                     imgPersonagem.setScaleY(1.0);
                     imgPersonagem.setTranslateX(0.0);
                     imgPersonagem.setTranslateY(0.0);
+                    reposicionarElementos();
                 } else {
                     System.err.println("Aviso: Imagem do boneco não encontrada: " + nomeArquivo);
                 }
@@ -183,14 +314,12 @@ public class GameController {
     private String resolverCaminhoVestida(Roupa roupa) {
         String caminho = roupa.getCaminhoVestida();
 
-        // Se for o Marco e o caminho ainda não tiver "/marco/", redireciona para ".../vestidas/marco/..."
         if ("MARCO".equalsIgnoreCase(personagemAtual)
                 && caminho.contains("/vestidas/")
                 && !caminho.contains("/vestidas/marco/")) {
             return caminho.replaceFirst("/vestidas/", "/vestidas/marco/");
         }
 
-        // Se for a Beatriz E a peça for uma CALÇA, redireciona ".../vestidas/..." para ".../vestidas/beatriz/..."
         if ("BEATRIZ".equalsIgnoreCase(personagemAtual)
                 && "CALCA".equalsIgnoreCase(roupa.getCategoria())
                 && caminho.contains("/vestidas/")) {
@@ -271,8 +400,65 @@ public class GameController {
 
         ImageView[] slots = {imgSlot1, imgSlot2, imgSlot3, imgSlot4, imgSlot5, imgSlot6};
         for (int i = 0; i < roupasAtuais.size() && i < 6; i++) {
-            carregarImagem(slots[i], roupasAtuais.get(i).getCaminhoIcone());
+            carregarIconeSlot(slots[i], roupasAtuais.get(i).getCaminhoIcone());
         }
+    }
+
+    private void carregarIconeSlot(ImageView container, String caminho) {
+        if (container == null || caminho == null || caminho.isEmpty()) return;
+
+        try {
+            InputStream is = getClass().getResourceAsStream(caminho);
+            if (is == null) {
+                System.err.println("Aviso: Imagem ainda não adicionada: " + caminho);
+                return;
+            }
+            Image img = new Image(is);
+            container.setImage(img);
+            container.setViewport(calcularAreaVisivel(img));
+        } catch (Exception e) {
+            System.err.println("Erro ao carregar ícone: " + caminho);
+        }
+    }
+
+    private Rectangle2D calcularAreaVisivel(Image img) {
+        PixelReader reader = img.getPixelReader();
+        int width = (int) img.getWidth();
+        int height = (int) img.getHeight();
+        if (reader == null || width <= 0 || height <= 0) {
+            return new Rectangle2D(0, 0, Math.max(1, width), Math.max(1, height));
+        }
+
+        int minX = width;
+        int minY = height;
+        int maxX = 0;
+        int maxY = 0;
+        boolean encontrouPixel = false;
+
+        for (int y = 0; y < height; y++) {
+            for (int x = 0; x < width; x++) {
+                int alpha = (reader.getArgb(x, y) >>> 24) & 0xff;
+                if (alpha > 15) {
+                    encontrouPixel = true;
+                    if (x < minX) minX = x;
+                    if (x > maxX) maxX = x;
+                    if (y < minY) minY = y;
+                    if (y > maxY) maxY = y;
+                }
+            }
+        }
+
+        if (!encontrouPixel) {
+            return new Rectangle2D(0, 0, width, height);
+        }
+
+        int margem = 6;
+        minX = Math.max(0, minX - margem);
+        minY = Math.max(0, minY - margem);
+        maxX = Math.min(width - 1, maxX + margem);
+        maxY = Math.min(height - 1, maxY + margem);
+
+        return new Rectangle2D(minX, minY, (maxX - minX) + 1, (maxY - minY) + 1);
     }
 
     // --- CLIQUE NAS CAIXINHAS DO GUARDA-ROUPA ---
@@ -308,7 +494,6 @@ public class GameController {
                     calcaAtual = null;
                     if (imgCalcaEquipada != null) imgCalcaEquipada.setImage(null);
                 } else {
-                    // Se estava com vestido ou conjunto inteiro, tira para colocar a calça
                     if (roupaCimaAtual != null &&
                             ("VESTIDO".equalsIgnoreCase(roupaCimaAtual.getCategoria()) ||
                              "CONJUNTO_M".equalsIgnoreCase(roupaCimaAtual.getCategoria()))) {
@@ -337,7 +522,6 @@ public class GameController {
                     roupaCimaAtual = null;
                     if (imgRoupaEquipada != null) imgRoupaEquipada.setImage(null);
                 } else {
-                    // Vestido ou Conjunto inteiro substitui blusa/camisa e tira calça
                     calcaAtual = null;
                     if (imgCalcaEquipada != null) imgCalcaEquipada.setImage(null);
 
@@ -365,7 +549,10 @@ public class GameController {
     private void limparSlots() {
         ImageView[] slots = {imgSlot1, imgSlot2, imgSlot3, imgSlot4, imgSlot5, imgSlot6};
         for (ImageView slot : slots) {
-            if (slot != null) slot.setImage(null);
+            if (slot != null) {
+                slot.setImage(null);
+                slot.setViewport(null);
+            }
         }
     }
 
@@ -396,10 +583,8 @@ public class GameController {
                                  (roupaCimaAtual != null) ||
                                  (acessorioAtual != null);
 
-        // 1. Passa o estado atual do personagem para o DesfileController
         DesfileController.bonecoJogador = temAlgumaRoupa ? getImagemBonecoLimpo() : imagemBonecoAtual;
 
-        // Passa a peça principal equipada (prioriza vestido/blusa/conjunto/camisa, senão calça)
         if (roupaCimaAtual != null) {
             DesfileController.roupaJogador = roupaCimaAtual;
         } else if (calcaAtual != null) {
@@ -408,7 +593,6 @@ public class GameController {
             DesfileController.roupaJogador = null;
         }
 
-        // 2. Abre a tela do desfile
         App.setRoot("desfile");
     }
 }

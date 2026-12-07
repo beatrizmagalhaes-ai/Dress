@@ -14,7 +14,7 @@ public class App extends Application {
 
     @Override
     public void start(Stage stage) throws IOException {
-        MusicaFundo.iniciar("/com/mycompany/jogo/musica.wav");
+        MusicaFundo.iniciar("/com/mycompany/jogo/musica.mp3");
 
         scene = new Scene(loadFXML("primary"), 1024, 768);
         scene.getStylesheets().add(App.class.getResource("styles.css").toExternalForm());
