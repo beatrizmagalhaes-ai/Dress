@@ -9,6 +9,12 @@ public class Roupa {
     private int pontosEstilo;
     private String tema;
 
+    // Construtor de 6 parâmetros (usado pelas colegas no Desfile / Calças / Acessórios)
+    public Roupa(String id, String nome, String categoria, String caminhoIcone, String caminhoVestida, int pontosEstilo) {
+        this(id, nome, categoria, caminhoIcone, caminhoVestida, pontosEstilo, "CASUAL");
+    }
+
+    // Construtor de 7 parâmetros (usado na batalha com tema)
     public Roupa(String id, String nome, String categoria, String caminhoIcone, String caminhoVestida, int pontosEstilo, String tema) {
         this.id = id;
         this.nome = nome;
