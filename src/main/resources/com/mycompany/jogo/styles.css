@@ -1,5 +1,5 @@
 /* ==========================================================================
-   1. ESTILOS GERAIS E MENU PRINCIPAL (primary.fxml)
+1. ESTILOS GERAIS E MENU PRINCIPAL (primary.fxml)
    ========================================================================== */
 
 .root {
@@ -29,7 +29,7 @@
 
 
 /* ==========================================================================
-   2. SELEÇÃO DE PERSONAGENS (secondary.fxml)
+2. SELEÇÃO DE PERSONAGENS (secondary.fxml)
    ========================================================================== */
 
 .secondary-root {
@@ -56,17 +56,15 @@
 
 
 /* ==========================================================================
-   3. GAMEPLAY (game.fxml) - REMOÇÃO DOS FUNDOS CINZENTOS
+3. GAMEPLAY (game.fxml) - REMOÇÃO DOS FUNDOS CINZENTOS
    ========================================================================== */
 
-/* Botão de Voltar Transparente */
 .invisible-btn {
     -fx-background-color: transparent !important;
     -fx-border-color: transparent !important;
     -fx-cursor: hand;
 }
 
-/* Valor das Moedas */
 .moedas-label {
     -fx-font-family: "Arial Black", "Segoe UI Bold", sans-serif;
     -fx-font-size: 30px;
@@ -76,7 +74,6 @@
     -fx-padding: 0 40px 0 0;
 }
 
-/* Botões das Abas (Sem caixa cinzenta por trás) */
 .aba-btn {
     -fx-background-color: transparent !important;
     -fx-border-color: transparent !important;
@@ -94,7 +91,6 @@
     -fx-text-fill: #E24875;
 }
 
-/* Botão Salvar Look (Sem caixa cinzenta) */
 .salvar-btn {
     -fx-background-color: transparent !important;
     -fx-border-color: transparent !important;
@@ -111,7 +107,6 @@
     -fx-text-fill: #E24875;
 }
 
-/* Remove a caixa branca gigante do ScrollPane do Guarda-Roupa */
 .guarda-roupa-scroll, 
 .guarda-roupa-scroll > .viewport,
 .guarda-roupa-scroll .scroll-bar:vertical,
@@ -126,7 +121,6 @@
     -fx-background-color: transparent !important;
 }
 
-/* Remove o fundo cinza/branco dos 6 slots (caixinhas) do Guarda-Roupa */
 .slot-btn {
     -fx-background-color: transparent !important;
     -fx-border-color: transparent !important;
@@ -138,4 +132,25 @@
 .slot-btn:hover {
     -fx-scale-x: 1.05;
     -fx-scale-y: 1.05;
+}
+
+
+/* ==========================================================================
+4. TELA DE DESFILE (desfile.fxml)
+   ========================================================================== */
+
+.desfile-root {
+    -fx-background-image: url("fundoDesfile.png") !important;
+    -fx-background-size: 100% 100%;
+    -fx-background-position: center;
+    -fx-background-repeat: no-repeat;
+}
+
+.card-resultado {
+    -fx-background-color: rgba(255, 255, 255, 0.95);
+    -fx-background-radius: 24;
+    -fx-border-color: #d4af37;
+    -fx-border-width: 3;
+    -fx-border-radius: 24;
+    -fx-effect: dropshadow(three-pass-box, rgba(139, 34, 82, 0.28), 18, 0, 0, 6);
 }

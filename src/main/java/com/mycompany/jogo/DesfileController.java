@@ -3,13 +3,16 @@ package com.mycompany.jogo;
 import com.mycompany.jogo.dao.JogadorDAO;
 import com.mycompany.jogo.database.DatabaseConnection;
 import com.mycompany.jogo.model.Jogador;
+import javafx.animation.FadeTransition;
 import javafx.animation.TranslateTransition;
+import javafx.beans.binding.NumberBinding;
 import javafx.fxml.FXML;
 import javafx.scene.control.Label;
 import javafx.scene.image.Image;
 import javafx.scene.image.ImageView;
-import javafx.scene.layout.AnchorPane;
+import javafx.scene.layout.BorderPane;
 import javafx.scene.layout.StackPane;
+import javafx.scene.layout.VBox;
 import javafx.util.Duration;
 
 import java.io.IOException;
@@ -31,7 +34,9 @@ public class DesfileController {
     public static Roupa acessorioJogador;
     public static String temaRodada = "GALA";
 
-    @FXML private AnchorPane desfilePane;
+    @FXML private StackPane rootStack;
+    @FXML private BorderPane desfilePane;
+    @FXML private VBox painelResultado;
 
     @FXML private StackPane containerAvatar1;
     @FXML private ImageView imgPersonagemDesfile1;
@@ -58,10 +63,17 @@ public class DesfileController {
     private String nomeRivalSorteado;
     private Roupa roupaRivalSorteada;
     private Roupa calcaRivalSorteada;
-    private Roupa sapatoRivalSorteado;
+    private Roupa sapatoRivalSorteada;
 
     @FXML
     public void initialize() {
+        configurarResponsividade();
+
+        if (painelResultado != null) {
+            painelResultado.setOpacity(0);
+            painelResultado.setVisible(false);
+        }
+
         lblNomeJogador.setText(GameController.personagemAtual);
         carregarImagem(imgPersonagemDesfile1, bonecoJogador);
 
@@ -80,6 +92,23 @@ public class DesfileController {
 
         prepararRival();
         animarEntrada();
+    }
+
+    private void configurarResponsividade() {
+        if (rootStack == null) return;
+
+        NumberBinding alturaAvatar = rootStack.heightProperty().multiply(0.62);
+
+        ImageView[] todasCamadas = {
+            imgPersonagemDesfile1, imgSapatoDesfile1, imgCalcaDesfile1, imgRoupaDesfile1, imgAcessorioDesfile1,
+            imgPersonagemDesfile2, imgSapatoDesfile2, imgCalcaDesfile2, imgRoupaDesfile2, imgAcessorioDesfile2
+        };
+
+        for (ImageView iv : todasCamadas) {
+            if (iv != null) {
+                iv.fitHeightProperty().bind(alturaAvatar);
+            }
+        }
     }
 
     private String resolverCaminho(Roupa roupa, String personagem) {
@@ -143,21 +172,21 @@ public class DesfileController {
 
         List<Roupa> sapatos = BancoDeRoupas.getRoupasPorCategoria("SAPATO");
         if (!sapatos.isEmpty()) {
-            sapatoRivalSorteado = sapatos.get(random.nextInt(sapatos.size()));
-            carregarImagem(imgSapatoDesfile2, resolverCaminho(sapatoRivalSorteado, nomeRivalSorteado));
+            sapatoRivalSorteada = sapatos.get(random.nextInt(sapatos.size()));
+            carregarImagem(imgSapatoDesfile2, resolverCaminho(sapatoRivalSorteada, nomeRivalSorteado));
         }
     }
 
     private void animarEntrada() {
-        containerAvatar1.setTranslateX(-600);
-        containerAvatar2.setTranslateX(600);
+        containerAvatar1.setTranslateX(-450);
+        containerAvatar2.setTranslateX(450);
 
-        TranslateTransition entrada1 = new TranslateTransition(Duration.seconds(2.0), containerAvatar1);
-        entrada1.setFromX(-600);
+        TranslateTransition entrada1 = new TranslateTransition(Duration.seconds(1.8), containerAvatar1);
+        entrada1.setFromX(-450);
         entrada1.setToX(0);
 
-        TranslateTransition entrada2 = new TranslateTransition(Duration.seconds(2.0), containerAvatar2);
-        entrada2.setFromX(600);
+        TranslateTransition entrada2 = new TranslateTransition(Duration.seconds(1.8), containerAvatar2);
+        entrada2.setFromX(450);
         entrada2.setToX(0);
 
         entrada1.setOnFinished(event -> apurarVencedor());
@@ -192,7 +221,7 @@ public class DesfileController {
         int notaJogador = baseJogador + bonusTema + bonusCarisma + notaJuradosJogador;
 
         int baseRival = 0;
-        Roupa[] pecasRival = {roupaRivalSorteada, calcaRivalSorteada, sapatoRivalSorteado};
+        Roupa[] pecasRival = {roupaRivalSorteada, calcaRivalSorteada, sapatoRivalSorteada};
         for (Roupa r : pecasRival) {
             if (r != null) {
                 baseRival += r.getPontosEstilo();
@@ -226,6 +255,14 @@ public class DesfileController {
         lblPontuacao.setText("Pontos de Estilo: +" + pontosGanhos);
         lblMoedasGanhas.setText("Moedas Ganhas: +" + moedasGanhas);
 
+        if (painelResultado != null) {
+            painelResultado.setVisible(true);
+            FadeTransition fade = new FadeTransition(Duration.seconds(0.5), painelResultado);
+            fade.setFromValue(0);
+            fade.setToValue(1);
+            fade.play();
+        }
+
         if (jogador != null) {
             int novoSaldo = jogador.getMoedas() + moedasGanhas;
             int novosPontos = jogador.getPontosEstilo() + pontosGanhos;
@@ -257,8 +294,17 @@ public class DesfileController {
     }
 
     private void carregarImagem(ImageView view, String caminho) {
-        if (view == null || caminho == null) return;
-        InputStream is = getClass().getResourceAsStream(caminho);
+        if (view == null || caminho == null || caminho.isEmpty()) return;
+
+        String caminhoFormatado = caminho.startsWith("/")
+                ? caminho
+                : "/com/mycompany/jogo/" + caminho;
+
+        InputStream is = getClass().getResourceAsStream(caminhoFormatado);
+        if (is == null) {
+            is = getClass().getResourceAsStream(caminho);
+        }
+
         if (is != null) {
             view.setImage(new Image(is));
             view.setPreserveRatio(true);
