@@ -1,0 +1,116 @@
+
+<?xml version="1.0" encoding="UTF-8"?>
+
+<?import javafx.scene.control.Button?>
+<?import javafx.scene.control.Label?>
+<?import javafx.scene.image.ImageView?>
+<?import javafx.scene.layout.AnchorPane?>
+<?import javafx.scene.layout.HBox?>
+<?import javafx.scene.layout.VBox?>
+
+<AnchorPane fx:id="lojaPane"
+            prefHeight="1080.0"
+            prefWidth="1600.0"
+            style="-fx-background-color: linear-gradient(to bottom right, #FFB6D9, #FFDDF0, #F7A8D0);"
+            stylesheets="@styles.css"
+            xmlns="http://javafx.com/javafx/21"
+            xmlns:fx="http://javafx.com/fxml/1"
+            fx:controller="com.mycompany.jogo.LojaController">
+
+    <children>
+        <!-- Botão VOLTAR para o Guarda-Roupa -->
+        <Button fx:id="btnVoltarGuardaRoupa"
+                layoutX="55.0"
+                layoutY="45.0"
+                onAction="#voltarParaGuardaRoupa"
+                prefHeight="65.0"
+                prefWidth="210.0"
+                style="-fx-background-color: #FF69B4; -fx-text-fill: white; -fx-font-weight: bold; -fx-font-size: 20px; -fx-background-radius: 30; -fx-border-color: #D4AF37; -fx-border-width: 3; -fx-border-radius: 30; -fx-cursor: hand;"
+                text="⬅ GUARDA-ROUPA" />
+
+        <!-- Título da Loja -->
+        <Label fx:id="lblTituloLoja"
+               alignment="CENTER"
+               layoutX="450.0"
+               layoutY="40.0"
+               prefHeight="75.0"
+               prefWidth="700.0"
+               style="-fx-font-size: 46px; -fx-font-weight: bold; -fx-text-fill: #C71585; -fx-effect: dropshadow(gaussian, white, 4, 0.9, 0, 1);"
+               text="✨ BOUTIQUE MBM DRESS ✨" />
+
+        <!-- Saldo de Moedas do Jogador -->
+        <Label fx:id="lblMoedasLoja"
+               alignment="CENTER"
+               layoutX="1270.0"
+               layoutY="45.0"
+               prefHeight="65.0"
+               prefWidth="260.0"
+               style="-fx-background-color: #5C2C06; -fx-text-fill: #FF70B8; -fx-font-size: 28px; -fx-font-weight: bold; -fx-background-radius: 30; -fx-border-color: #D4AF37; -fx-border-width: 4; -fx-border-radius: 30;"
+               text="🪙 0" />
+
+        <!-- Mensagem de feedback (Compra realizada / Saldo insuficiente) -->
+        <Label fx:id="lblFeedback"
+               alignment="CENTER"
+               layoutX="400.0"
+               layoutY="130.0"
+               prefHeight="45.0"
+               prefWidth="800.0"
+               style="-fx-font-size: 22px; -fx-font-weight: bold; -fx-text-fill: #8B004B;"
+               text="Escolha uma peça exclusiva para adicionar ao seu guarda-roupa!" />
+
+        <!-- Abas de Categorias da Loja -->
+        <HBox alignment="CENTER" layoutX="250.0" layoutY="195.0" prefHeight="65.0" prefWidth="1100.0" spacing="20.0">
+            <children>
+                <Button fx:id="btnAbaVestidos" onAction="#mostrarVestidos" prefHeight="55.0" prefWidth="190.0" style="-fx-background-color: #FF85C1; -fx-text-fill: #4A0E2E; -fx-font-weight: bold; -fx-font-size: 18px; -fx-background-radius: 25; -fx-border-color: #D4AF37; -fx-border-width: 3; -fx-border-radius: 25; -fx-cursor: hand;" text="VESTIDOS" />
+                <Button fx:id="btnAbaBlusas" onAction="#mostrarBlusas" prefHeight="55.0" prefWidth="190.0" style="-fx-background-color: #FF85C1; -fx-text-fill: #4A0E2E; -fx-font-weight: bold; -fx-font-size: 18px; -fx-background-radius: 25; -fx-border-color: #D4AF37; -fx-border-width: 3; -fx-border-radius: 25; -fx-cursor: hand;" text="BLUSAS" />
+                <Button fx:id="btnAbaCalcas" onAction="#mostrarCalcas" prefHeight="55.0" prefWidth="190.0" style="-fx-background-color: #FF85C1; -fx-text-fill: #4A0E2E; -fx-font-weight: bold; -fx-font-size: 18px; -fx-background-radius: 25; -fx-border-color: #D4AF37; -fx-border-width: 3; -fx-border-radius: 25; -fx-cursor: hand;" text="CALÇAS" />
+                <Button fx:id="btnAbaAcessorios" onAction="#mostrarAcessorios" prefHeight="55.0" prefWidth="190.0" style="-fx-background-color: #FF85C1; -fx-text-fill: #4A0E2E; -fx-font-weight: bold; -fx-font-size: 18px; -fx-background-radius: 25; -fx-border-color: #D4AF37; -fx-border-width: 3; -fx-border-radius: 25; -fx-cursor: hand;" text="ACESSÓRIOS" />
+                <Button fx:id="btnAbaSapatos" onAction="#mostrarSapatos" prefHeight="55.0" prefWidth="190.0" style="-fx-background-color: #FF85C1; -fx-text-fill: #4A0E2E; -fx-font-weight: bold; -fx-font-size: 18px; -fx-background-radius: 25; -fx-border-color: #D4AF37; -fx-border-width: 3; -fx-border-radius: 25; -fx-cursor: hand;" text="SAPATOS" />
+            </children>
+        </HBox>
+
+        <!-- Vitrine com 3 Cards de Itens Exclusivos -->
+        <HBox alignment="CENTER" layoutX="175.0" layoutY="295.0" prefHeight="620.0" prefWidth="1250.0" spacing="55.0">
+            <children>
+                <!-- CARD 1 -->
+                <VBox fx:id="card1" alignment="CENTER" prefHeight="580.0" prefWidth="360.0" spacing="18.0"
+                      style="-fx-background-color: #FFF0F7; -fx-background-radius: 30; -fx-border-color: #D4AF37; -fx-border-width: 5; -fx-border-radius: 30; -fx-padding: 25;">
+                    <children>
+                        <Label fx:id="lblNome1" style="-fx-font-size: 24px; -fx-font-weight: bold; -fx-text-fill: #8B004B;" text="Item 1" />
+                        <ImageView fx:id="imgItem1" fitHeight="310.0" fitWidth="260.0" preserveRatio="true" />
+                        <Label fx:id="lblPontos1" style="-fx-font-size: 18px; -fx-font-weight: bold; -fx-text-fill: #B8860B;" text="⭐ +120 Estilo" />
+                        <Button fx:id="btnComprar1" onAction="#comprarItem1" prefHeight="60.0" prefWidth="250.0"
+                                style="-fx-background-color: #FF1493; -fx-text-fill: white; -fx-font-size: 20px; -fx-font-weight: bold; -fx-background-radius: 25; -fx-cursor: hand;"
+                                text="COMPRAR (80)" />
+                    </children>
+                </VBox>
+
+                <!-- CARD 2 -->
+                <VBox fx:id="card2" alignment="CENTER" prefHeight="580.0" prefWidth="360.0" spacing="18.0"
+                      style="-fx-background-color: #FFF0F7; -fx-background-radius: 30; -fx-border-color: #D4AF37; -fx-border-width: 5; -fx-border-radius: 30; -fx-padding: 25;">
+                    <children>
+                        <Label fx:id="lblNome2" style="-fx-font-size: 24px; -fx-font-weight: bold; -fx-text-fill: #8B004B;" text="Item 2" />
+                        <ImageView fx:id="imgItem2" fitHeight="310.0" fitWidth="260.0" preserveRatio="true" />
+                        <Label fx:id="lblPontos2" style="-fx-font-size: 18px; -fx-font-weight: bold; -fx-text-fill: #B8860B;" text="⭐ +140 Estilo" />
+                        <Button fx:id="btnComprar2" onAction="#comprarItem2" prefHeight="60.0" prefWidth="250.0"
+                                style="-fx-background-color: #FF1493; -fx-text-fill: white; -fx-font-size: 20px; -fx-font-weight: bold; -fx-background-radius: 25; -fx-cursor: hand;"
+                                text="COMPRAR (120)" />
+                    </children>
+                </VBox>
+
+                <!-- CARD 3 -->
+                <VBox fx:id="card3" alignment="CENTER" prefHeight="580.0" prefWidth="360.0" spacing="18.0"
+                      style="-fx-background-color: #FFF0F7; -fx-background-radius: 30; -fx-border-color: #D4AF37; -fx-border-width: 5; -fx-border-radius: 30; -fx-padding: 25;">
+                    <children>
+                        <Label fx:id="lblNome3" style="-fx-font-size: 24px; -fx-font-weight: bold; -fx-text-fill: #8B004B;" text="Item 3" />
+                        <ImageView fx:id="imgItem3" fitHeight="310.0" fitWidth="260.0" preserveRatio="true" />
+                        <Label fx:id="lblPontos3" style="-fx-font-size: 18px; -fx-font-weight: bold; -fx-text-fill: #B8860B;" text="⭐ +160 Estilo" />
+                        <Button fx:id="btnComprar3" onAction="#comprarItem3" prefHeight="60.0" prefWidth="250.0"
+                                style="-fx-background-color: #FF1493; -fx-text-fill: white; -fx-font-size: 20px; -fx-font-weight: bold; -fx-background-radius: 25; -fx-cursor: hand;"
+                                text="COMPRAR (150)" />
+                    </children>
+                </VBox>
+            </children>
+        </HBox>
+    </children>
+</AnchorPane>

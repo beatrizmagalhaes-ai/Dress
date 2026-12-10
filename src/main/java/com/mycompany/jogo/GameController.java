@@ -64,6 +64,8 @@ public class GameController {
     private JogadorDAO jogadorDAO = new JogadorDAO();
     private Jogador jogadorLogado;
     private List<Roupa> roupasAtuais;
+    private String categoriaAtual = "";
+    private int paginaCategoria = 0;
 
     // Controle do que está vestido em cada camada
     private Roupa sapatoAtual = null;
@@ -100,6 +102,7 @@ public class GameController {
         atualizarDadosJogador();
 
         // 6. Inicia na primeira aba (Vestidos para meninas / Conjuntos para o Marco)
+        categoriaAtual = "";
         mostrarVestidos();
 
         // 7. Responsividade automática para qualquer resolução de janela
@@ -403,16 +406,27 @@ public class GameController {
     }
 
     @FXML
-    private void sairOuAbrirLoja() {
-        if ("MARCO".equalsIgnoreCase(personagemAtual)) {
-            carregarCategoria("CABELO_M");
-        } else {
-            carregarCategoria("CABELO");
-        }
+    private void sairOuAbrirLoja() throws IOException {
+        App.setRoot("loja");
     }
 
     private void carregarCategoria(String categoria) {
-        roupasAtuais = BancoDeRoupas.getRoupasPorCategoria(categoria);
+        List<Roupa> todasDaCategoria = BancoDeRoupas.getRoupasPorCategoria(categoria);
+
+        if (categoria.equalsIgnoreCase(categoriaAtual) && todasDaCategoria.size() > 6) {
+            int totalPaginas = (int) Math.ceil(todasDaCategoria.size() / 6.0);
+            paginaCategoria = (paginaCategoria + 1) % totalPaginas;
+        } else {
+            categoriaAtual = categoria;
+            paginaCategoria = 0;
+        }
+
+        int inicio = paginaCategoria * 6;
+        int fim = Math.min(inicio + 6, todasDaCategoria.size());
+        roupasAtuais = (inicio < todasDaCategoria.size())
+                ? todasDaCategoria.subList(inicio, fim)
+                : new ArrayList<>();
+
         limparSlots();
 
         ImageView[] slots = {imgSlot1, imgSlot2, imgSlot3, imgSlot4, imgSlot5, imgSlot6};
