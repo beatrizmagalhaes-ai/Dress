@@ -1,6 +1,7 @@
 package com.mycompany.jogo;
 
 import com.mycompany.jogo.dao.JogadorDAO;
+import com.mycompany.jogo.database.DatabaseConnection;
 import com.mycompany.jogo.model.Jogador;
 import javafx.animation.TranslateTransition;
 import javafx.fxml.FXML;
@@ -13,6 +14,10 @@ import javafx.util.Duration;
 
 import java.io.IOException;
 import java.io.InputStream;
+import java.sql.Connection;
+import java.sql.PreparedStatement;
+import java.sql.ResultSet;
+import java.sql.SQLException;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Random;
@@ -21,17 +26,27 @@ public class DesfileController {
 
     public static String bonecoJogador;
     public static Roupa roupaJogador;
+    public static Roupa calcaJogador;
+    public static Roupa sapatoJogador;
+    public static Roupa acessorioJogador;
+    public static String temaRodada = "GALA";
 
     @FXML private AnchorPane desfilePane;
 
     @FXML private StackPane containerAvatar1;
     @FXML private ImageView imgPersonagemDesfile1;
+    @FXML private ImageView imgSapatoDesfile1;
+    @FXML private ImageView imgCalcaDesfile1;
     @FXML private ImageView imgRoupaDesfile1;
+    @FXML private ImageView imgAcessorioDesfile1;
     @FXML private Label lblNomeJogador;
 
     @FXML private StackPane containerAvatar2;
     @FXML private ImageView imgPersonagemDesfile2;
+    @FXML private ImageView imgSapatoDesfile2;
+    @FXML private ImageView imgCalcaDesfile2;
     @FXML private ImageView imgRoupaDesfile2;
+    @FXML private ImageView imgAcessorioDesfile2;
     @FXML private Label lblNomeRival;
 
     @FXML private Label lblPlacarDuelo;
@@ -42,33 +57,46 @@ public class DesfileController {
     private JogadorDAO jogadorDAO = new JogadorDAO();
     private String nomeRivalSorteado;
     private Roupa roupaRivalSorteada;
+    private Roupa calcaRivalSorteada;
+    private Roupa sapatoRivalSorteado;
 
     @FXML
     public void initialize() {
-        // 1. Carrega o fundo do desfile (salve a imagem gerada como passarela.png nos resources)
-        try {
-            String imagePath = getClass().getResource("passarela.png").toExternalForm();
-            desfilePane.setStyle("-fx-background-image: url('" + imagePath + "'); " +
-                                 "-fx-background-size: 100% 100%;");
-        } catch (Exception e) {
-            System.err.println("Aviso: passarela.png não encontrada.");
-        }
-
-        // 2. Configura o Jogador (Esquerda)
         lblNomeJogador.setText(GameController.personagemAtual);
         carregarImagem(imgPersonagemDesfile1, bonecoJogador);
+
+        if (sapatoJogador != null) {
+            carregarImagem(imgSapatoDesfile1, resolverCaminho(sapatoJogador, GameController.personagemAtual));
+        }
+        if (calcaJogador != null) {
+            carregarImagem(imgCalcaDesfile1, resolverCaminho(calcaJogador, GameController.personagemAtual));
+        }
         if (roupaJogador != null) {
-            carregarImagem(imgRoupaDesfile1, roupaJogador.getCaminhoVestida());
+            carregarImagem(imgRoupaDesfile1, resolverCaminho(roupaJogador, GameController.personagemAtual));
+        }
+        if (acessorioJogador != null) {
+            carregarImagem(imgAcessorioDesfile1, resolverCaminho(acessorioJogador, GameController.personagemAtual));
         }
 
-        // 3. Sorteia o Rival e a Roupa dele (Direita)
         prepararRival();
-
-        // 4. Inicia a animação de entrada na passarela
         animarEntrada();
     }
 
+    private String resolverCaminho(Roupa roupa, String personagem) {
+        String caminho = roupa.getCaminhoVestida();
+        if ("MARCO".equalsIgnoreCase(personagem) && caminho.contains("/vestidas/")) {
+            return caminho.replaceFirst("/vestidas/", "/vestidas/marco/");
+        }
+        if ("BEATRIZ".equalsIgnoreCase(personagem)
+                && "CALCA".equalsIgnoreCase(roupa.getCategoria())
+                && caminho.contains("/vestidas/")) {
+            return caminho.replaceFirst("/vestidas/", "/vestidas/beatriz/");
+        }
+        return caminho;
+    }
+
     private void prepararRival() {
+        Random random = new Random();
         String[] todosPersonagens = {"MARIANA", "MAYARA", "BEATRIZ", "MARCO"};
         List<String> candidatos = new ArrayList<>();
 
@@ -78,17 +106,45 @@ public class DesfileController {
             }
         }
 
-        // Sorteia um dos 3 personagens restantes
-        nomeRivalSorteado = candidatos.get(new Random().nextInt(candidatos.size()));
+        nomeRivalSorteado = candidatos.get(random.nextInt(candidatos.size()));
         lblNomeRival.setText(nomeRivalSorteado);
 
         String arquivoBonecoRival = nomeRivalSorteado.toLowerCase() + "BaseLimpa.png";
         carregarImagem(imgPersonagemDesfile2, arquivoBonecoRival);
 
-        // Sorteia uma roupa do BancoDeRoupas
-        roupaRivalSorteada = BancoDeRoupas.getRoupaAleatoria();
-        if (roupaRivalSorteada != null) {
-            carregarImagem(imgRoupaDesfile2, roupaRivalSorteada.getCaminhoVestida());
+        boolean rivalEhMarco = "MARCO".equalsIgnoreCase(nomeRivalSorteado);
+
+        List<Roupa> opcoesCima = new ArrayList<>();
+        if (!rivalEhMarco) {
+            opcoesCima.addAll(BancoDeRoupas.getRoupasPorCategoria("VESTIDO"));
+        }
+        opcoesCima.addAll(BancoDeRoupas.getRoupasPorCategoria("BLUSA"));
+
+        List<Roupa> filtradasCima = new ArrayList<>();
+        for (Roupa r : opcoesCima) {
+            boolean mesmaQueJogador = (roupaJogador != null && r.getId().equals(roupaJogador.getId()));
+            if (!mesmaQueJogador) {
+                filtradasCima.add(r);
+            }
+        }
+
+        if (!filtradasCima.isEmpty()) {
+            roupaRivalSorteada = filtradasCima.get(random.nextInt(filtradasCima.size()));
+            carregarImagem(imgRoupaDesfile2, resolverCaminho(roupaRivalSorteada, nomeRivalSorteado));
+        }
+
+        if (roupaRivalSorteada == null || !"VESTIDO".equalsIgnoreCase(roupaRivalSorteada.getCategoria())) {
+            List<Roupa> calcas = BancoDeRoupas.getRoupasPorCategoria("CALCA");
+            if (!calcas.isEmpty()) {
+                calcaRivalSorteada = calcas.get(random.nextInt(calcas.size()));
+                carregarImagem(imgCalcaDesfile2, resolverCaminho(calcaRivalSorteada, nomeRivalSorteado));
+            }
+        }
+
+        List<Roupa> sapatos = BancoDeRoupas.getRoupasPorCategoria("SAPATO");
+        if (!sapatos.isEmpty()) {
+            sapatoRivalSorteado = sapatos.get(random.nextInt(sapatos.size()));
+            carregarImagem(imgSapatoDesfile2, resolverCaminho(sapatoRivalSorteado, nomeRivalSorteado));
         }
     }
 
@@ -96,11 +152,11 @@ public class DesfileController {
         containerAvatar1.setTranslateX(-600);
         containerAvatar2.setTranslateX(600);
 
-        TranslateTransition entrada1 = new TranslateTransition(Duration.seconds(2.2), containerAvatar1);
+        TranslateTransition entrada1 = new TranslateTransition(Duration.seconds(2.0), containerAvatar1);
         entrada1.setFromX(-600);
         entrada1.setToX(0);
 
-        TranslateTransition entrada2 = new TranslateTransition(Duration.seconds(2.2), containerAvatar2);
+        TranslateTransition entrada2 = new TranslateTransition(Duration.seconds(2.0), containerAvatar2);
         entrada2.setFromX(600);
         entrada2.setToX(0);
 
@@ -112,42 +168,92 @@ public class DesfileController {
 
     private void apurarVencedor() {
         Random random = new Random();
+        Jogador jogador = jogadorDAO.buscarPorNome(GameController.personagemAtual);
 
-        // Calcula nota do jogador (pontos da roupa + sorteio dos jurados de 10 a 30)
-        int baseJogador = (roupaJogador != null) ? roupaJogador.getPontos() : 10;
-        int notaJogador = baseJogador + (random.nextInt(21) + 10);
+        int nivelCarisma = (jogador != null) ? buscarNivelUpgrade(jogador.getId(), "CARISMA") : 1;
+        int nivelPatrocinio = (jogador != null) ? buscarNivelUpgrade(jogador.getId(), "PATROCINIO") : 1;
 
-        // Calcula nota do rival
-        int baseRival = (roupaRivalSorteada != null) ? roupaRivalSorteada.getPontos() : 30;
+        int baseJogador = 0;
+        boolean acertouTema = false;
+        Roupa[] pecasJogador = {roupaJogador, calcaJogador, sapatoJogador, acessorioJogador};
+
+        for (Roupa r : pecasJogador) {
+            if (r != null) {
+                baseJogador += r.getPontosEstilo();
+                if (temaRodada != null && temaRodada.equalsIgnoreCase(r.getTema())) {
+                    acertouTema = true;
+                }
+            }
+        }
+
+        int bonusTema = acertouTema ? 25 : 0;
+        int bonusCarisma = (nivelCarisma - 1) * 15;
+        int notaJuradosJogador = random.nextInt(21) + 10;
+        int notaJogador = baseJogador + bonusTema + bonusCarisma + notaJuradosJogador;
+
+        int baseRival = 0;
+        Roupa[] pecasRival = {roupaRivalSorteada, calcaRivalSorteada, sapatoRivalSorteado};
+        for (Roupa r : pecasRival) {
+            if (r != null) {
+                baseRival += r.getPontosEstilo();
+            }
+        }
         int notaRival = baseRival + (random.nextInt(21) + 10);
 
         lblPlacarDuelo.setText(GameController.personagemAtual + ": " + notaJogador + " pts  X  " + nomeRivalSorteado + ": " + notaRival + " pts");
 
         int pontosGanhos;
         int moedasGanhas;
+        int bonusPatrocinio = (nivelPatrocinio - 1) * 50;
 
         if (notaJogador >= notaRival) {
             lblMensagemJurados.setText("VITÓRIA! Você arrasou na passarela e venceu " + nomeRivalSorteado + "!");
-            pontosGanhos = 50 + (notaJogador - notaRival);
-            moedasGanhas = 100;
+            pontosGanhos = notaJogador + 50;
+            moedasGanhas = 150 + bonusPatrocinio;
+
+            if (GameController.rodadaAtual < 4) {
+                GameController.rodadaAtual++;
+            } else {
+                GameController.rodadaAtual = 1;
+            }
         } else {
-            lblMensagemJurados.setText(nomeRivalSorteado + " venceu desta vez! Compre roupas melhores na loja e tente de novo!");
-            pontosGanhos = 15;
+            lblMensagemJurados.setText(nomeRivalSorteado + " venceu desta vez! Junte moedas e compre roupas melhores na Loja!");
+            pontosGanhos = Math.max(15, notaJogador / 2);
             moedasGanhas = 30;
+            GameController.rodadaAtual = 1;
         }
 
         lblPontuacao.setText("Pontos de Estilo: +" + pontosGanhos);
         lblMoedasGanhas.setText("Moedas Ganhas: +" + moedasGanhas);
 
-        // Salva no PostgreSQL
-        Jogador jogador = jogadorDAO.buscarPorNome(GameController.personagemAtual);
         if (jogador != null) {
+            int novoSaldo = jogador.getMoedas() + moedasGanhas;
+            int novosPontos = jogador.getPontosEstilo() + pontosGanhos;
             jogadorDAO.atualizarRecompensaDesfile(
                 jogador.getId(),
-                jogador.getMoedas() + moedasGanhas,
-                jogador.getPontosEstilo() + pontosGanhos
+                jogador.getNome(),
+                novoSaldo,
+                novosPontos,
+                pontosGanhos,
+                moedasGanhas
             );
         }
+    }
+
+    private int buscarNivelUpgrade(int idJogador, String tipoUpgrade) {
+        String sql = "SELECT nivel FROM upgrades WHERE jogador_id = ? AND tipo_upgrade = ?";
+        try (Connection conn = DatabaseConnection.getConnection();
+             PreparedStatement stmt = conn.prepareStatement(sql)) {
+            stmt.setInt(1, idJogador);
+            stmt.setString(2, tipoUpgrade);
+            ResultSet rs = stmt.executeQuery();
+            if (rs.next()) {
+                return rs.getInt("nivel");
+            }
+        } catch (SQLException e) {
+            System.err.println("Erro ao buscar upgrade: " + e.getMessage());
+        }
+        return 1;
     }
 
     private void carregarImagem(ImageView view, String caminho) {

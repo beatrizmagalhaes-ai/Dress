@@ -2,6 +2,7 @@ package com.mycompany.jogo;
 
 import com.mycompany.jogo.dao.JogadorDAO;
 import com.mycompany.jogo.model.Jogador;
+import javafx.animation.PauseTransition;
 import javafx.application.Platform;
 import javafx.fxml.FXML;
 import javafx.geometry.HPos;
@@ -15,6 +16,7 @@ import javafx.scene.image.ImageView;
 import javafx.scene.image.PixelReader;
 import javafx.scene.layout.AnchorPane;
 import javafx.scene.layout.GridPane;
+import javafx.util.Duration;
 
 import java.io.IOException;
 import java.io.InputStream;
@@ -26,6 +28,7 @@ public class GameController {
     public static String personagemAtual = "MAYARA";
     public static String fundoAtual = "fundoMayara.png";
     public static String imagemBonecoAtual = "mayaraBase.png";
+    public static int rodadaAtual = 1;
 
     @FXML private AnchorPane gamePane;
     @FXML private Button btnVoltar;
@@ -39,6 +42,7 @@ public class GameController {
     @FXML private Button btnSapatos;
     @FXML private Button btnSairLoja;
     @FXML private Button btnSalvarLook;
+    @FXML private Button btnDesfile;
 
     // Camadas do personagem (da mais baixa para a mais alta)
     @FXML private ImageView imgPersonagem;
@@ -117,13 +121,16 @@ public class GameController {
             btnVoltar.setPrefHeight(h * 0.125);
         }
 
-        // 2. Contador de Moedas (topo direito)
+        // 2. Contador de Moedas (subido levemente e em rosa vibrante)
         if (lblMoedas != null) {
-            lblMoedas.setLayoutX(w * 0.790);
-            lblMoedas.setLayoutY(h * 0.085);
-            lblMoedas.setPrefWidth(w * 0.145);
+            lblMoedas.setLayoutX(w * 0.785);
+            lblMoedas.setLayoutY(h * 0.068);
+            lblMoedas.setPrefWidth(w * 0.150);
             lblMoedas.setPrefHeight(h * 0.075);
-            lblMoedas.setStyle(String.format("-fx-font-size: %.1fpx; -fx-alignment: center;", Math.max(12, w * 0.022)));
+            lblMoedas.setStyle(String.format(
+                "-fx-font-size: %.1fpx; -fx-alignment: center; -fx-text-fill: #FF70B8; -fx-font-weight: bold; -fx-effect: dropshadow(gaussian, #3D1A00, 3, 0.8, 0, 1);",
+                Math.max(14, w * 0.024)
+            ));
         }
 
         // 3. Boneco ancorado pelos pés no centro do pedestal rosa em qualquer tamanho de janela
@@ -207,17 +214,27 @@ public class GameController {
             }
         }
 
-        // 6. Botão SALVAR LOOK (centralizado na barra rosa inferior)
+        // 6. Botões SALVAR LOOK e IR PARA DESFILE bem juntinhos dentro da caixinha rosa
+        double fonteInferior = Math.max(9, w * 0.0115);
+        String estiloInferior = String.format(
+            "-fx-font-size: %.1fpx; -fx-padding: 0 4px 0 4px; -fx-alignment: center;",
+            fonteInferior
+        );
+
         if (btnSalvarLook != null) {
-            btnSalvarLook.setLayoutX(w * 0.525);
+            btnSalvarLook.setLayoutX(w * 0.532);
             btnSalvarLook.setLayoutY(h * 0.844);
-            btnSalvarLook.setPrefWidth(w * 0.305);
+            btnSalvarLook.setPrefWidth(w * 0.142);
             btnSalvarLook.setPrefHeight(h * 0.068);
-            double fonteSalvar = Math.max(10, w * 0.0155);
-            btnSalvarLook.setStyle(String.format(
-                "-fx-font-size: %.1fpx; -fx-padding: 0 4px 0 4px; -fx-alignment: center;",
-                fonteSalvar
-            ));
+            btnSalvarLook.setStyle(estiloInferior);
+        }
+
+        if (btnDesfile != null) {
+            btnDesfile.setLayoutX(w * 0.680);
+            btnDesfile.setLayoutY(h * 0.844);
+            btnDesfile.setPrefWidth(w * 0.145);
+            btnDesfile.setPrefHeight(h * 0.068);
+            btnDesfile.setStyle(estiloInferior);
         }
     }
 
@@ -576,23 +593,62 @@ public class GameController {
         App.setRoot("secondary");
     }
 
-    @FXML
-    private void salvarLook() throws IOException {
+    private void prepararDadosDesfile() {
         boolean temAlgumaRoupa = (sapatoAtual != null) ||
                                  (calcaAtual != null) ||
                                  (roupaCimaAtual != null) ||
                                  (acessorioAtual != null);
 
-        DesfileController.bonecoJogador = temAlgumaRoupa ? getImagemBonecoLimpo() : imagemBonecoAtual;
+        String[] temas = {"GALA", "PRAIA", "URBANO", "FESTA"};
+        int idx = Math.max(0, Math.min(rodadaAtual - 1, 3));
 
-        if (roupaCimaAtual != null) {
-            DesfileController.roupaJogador = roupaCimaAtual;
-        } else if (calcaAtual != null) {
-            DesfileController.roupaJogador = calcaAtual;
-        } else {
-            DesfileController.roupaJogador = null;
+        DesfileController.bonecoJogador = temAlgumaRoupa ? getImagemBonecoLimpo() : imagemBonecoAtual;
+        DesfileController.roupaJogador = roupaCimaAtual;
+        DesfileController.calcaJogador = calcaAtual;
+        DesfileController.sapatoJogador = sapatoAtual;
+        DesfileController.acessorioJogador = acessorioAtual;
+        DesfileController.temaRodada = temas[idx];
+    }
+
+    @FXML
+    private void salvarLook() {
+        prepararDadosDesfile();
+
+        int moedasGanhas = 0;
+        if (roupaCimaAtual != null) moedasGanhas += Math.max(10, roupaCimaAtual.getPontos());
+        if (calcaAtual != null) moedasGanhas += Math.max(10, calcaAtual.getPontos());
+        if (sapatoAtual != null) moedasGanhas += Math.max(10, sapatoAtual.getPontos());
+        if (acessorioAtual != null) moedasGanhas += Math.max(10, acessorioAtual.getPontos());
+
+        if (moedasGanhas == 0) {
+            moedasGanhas = 10;
         }
 
+        int saldoAtual = 0;
+        try {
+            saldoAtual = Integer.parseInt(lblMoedas.getText().trim());
+        } catch (NumberFormatException ignored) {
+        }
+
+        int novoSaldo = saldoAtual + moedasGanhas;
+        lblMoedas.setText(String.valueOf(novoSaldo));
+
+        if (jogadorLogado != null) {
+            jogadorLogado.setMoedas(novoSaldo);
+            jogadorDAO.atualizarMoedas(jogadorLogado.getId(), novoSaldo);
+        }
+
+        if (btnSalvarLook != null) {
+            btnSalvarLook.setText("SALVO! +" + moedasGanhas);
+            PauseTransition pausa = new PauseTransition(Duration.seconds(2));
+            pausa.setOnFinished(e -> btnSalvarLook.setText("SALVAR LOOK"));
+            pausa.play();
+        }
+    }
+
+    @FXML
+    private void irParaDesfile() throws IOException {
+        prepararDadosDesfile();
         App.setRoot("desfile");
     }
 }

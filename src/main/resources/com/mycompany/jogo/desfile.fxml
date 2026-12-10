@@ -4,66 +4,101 @@
 <?import javafx.scene.control.Label?>
 <?import javafx.scene.image.ImageView?>
 <?import javafx.scene.layout.AnchorPane?>
+<?import javafx.scene.layout.HBox?>
 <?import javafx.scene.layout.StackPane?>
 <?import javafx.scene.layout.VBox?>
 <?import javafx.scene.text.Font?>
 
-<AnchorPane fx:id="desfilePane" prefHeight="1080.0" prefWidth="1600.0" xmlns="http://javafx.com/javafx/17" xmlns:fx="http://javafx.com/fxml/1" fx:controller="com.mycompany.jogo.DesfileController">
+<AnchorPane fx:id="desfilePane"
+            prefHeight="1080.0"
+            prefWidth="1920.0"
+            styleClass="desfile-root"
+            stylesheets="@styles.css"
+            xmlns="http://javafx.com/javafx/13"
+            xmlns:fx="http://javafx.com/fxml/1"
+            fx:controller="com.mycompany.jogo.DesfileController">
    <children>
-      <!-- Botão invisível em cima da seta rosa da imagem de fundo -->
-      <Button layoutX="15.0" layoutY="15.0" onAction="#voltarParaVestiario" prefHeight="135.0" prefWidth="135.0" style="-fx-background-color: transparent; -fx-cursor: hand;" />
+      <!-- Botão Voltar no canto superior esquerdo -->
+      <Button layoutX="35.0" layoutY="35.0" onAction="#voltarParaVestiario"
+              prefHeight="55.0" prefWidth="170.0"
+              style="-fx-background-color: rgba(255,255,255,0.92); -fx-text-fill: #8B2252; -fx-font-family: 'Arial Black'; -fx-font-size: 15px; -fx-background-radius: 25; -fx-border-color: #E24875; -fx-border-width: 2; -fx-border-radius: 25; -fx-cursor: hand;"
+              text="← VESTIÁRIO" />
 
-      <!-- PERSONAGEM 1 (Jogador) -->
-      <VBox alignment="CENTER" layoutX="310.0" layoutY="210.0" spacing="8.0">
+      <!-- Área Centralizada com Jogador, Rival e Painel de Resultado -->
+      <HBox alignment="CENTER" spacing="60.0"
+            AnchorPane.bottomAnchor="60.0"
+            AnchorPane.leftAnchor="80.0"
+            AnchorPane.rightAnchor="80.0"
+            AnchorPane.topAnchor="110.0">
          <children>
-            <Label fx:id="lblNomeJogador" style="-fx-background-color: rgba(255,255,255,0.85); -fx-background-radius: 12; -fx-padding: 4 16 4 16;" text="JOGADOR" textFill="#9b287b">
-               <font><Font name="System Bold" size="18.0" /></font>
-            </Label>
-            <StackPane fx:id="containerAvatar1" prefHeight="600.0" prefWidth="350.0">
+            <!-- PERSONAGEM 1 (Jogador) -->
+            <VBox alignment="CENTER" spacing="12.0">
                <children>
-                  <ImageView fx:id="imgPersonagemDesfile1" fitHeight="600.0" fitWidth="350.0" pickOnBounds="true" preserveRatio="true" />
-                  <ImageView fx:id="imgRoupaDesfile1" fitHeight="600.0" fitWidth="350.0" pickOnBounds="true" preserveRatio="true" />
+                  <Label fx:id="lblNomeJogador"
+                         style="-fx-background-color: rgba(255,255,255,0.94); -fx-background-radius: 18; -fx-border-color: #E24875; -fx-border-width: 2.5; -fx-border-radius: 18; -fx-padding: 8 28 8 28;"
+                         text="JOGADOR" textFill="#8B2252">
+                     <font><Font name="Arial Black" size="20.0" /></font>
+                  </Label>
+                  <StackPane fx:id="containerAvatar1" prefHeight="660.0" prefWidth="360.0">
+                     <children>
+                        <ImageView fx:id="imgPersonagemDesfile1" fitHeight="660.0" fitWidth="360.0" pickOnBounds="true" preserveRatio="true" />
+                        <ImageView fx:id="imgSapatoDesfile1" fitHeight="660.0" fitWidth="360.0" pickOnBounds="true" preserveRatio="true" />
+                        <ImageView fx:id="imgCalcaDesfile1" fitHeight="660.0" fitWidth="360.0" pickOnBounds="true" preserveRatio="true" />
+                        <ImageView fx:id="imgRoupaDesfile1" fitHeight="660.0" fitWidth="360.0" pickOnBounds="true" preserveRatio="true" />
+                        <ImageView fx:id="imgAcessorioDesfile1" fitHeight="660.0" fitWidth="360.0" pickOnBounds="true" preserveRatio="true" />
+                     </children>
+                  </StackPane>
                </children>
-            </StackPane>
-         </children>
-      </VBox>
+            </VBox>
 
-      <!-- PERSONAGEM 2 (Rival) -->
-      <VBox alignment="CENTER" layoutX="700.0" layoutY="210.0" spacing="8.0">
-         <children>
-            <Label fx:id="lblNomeRival" style="-fx-background-color: rgba(255,255,255,0.85); -fx-background-radius: 12; -fx-padding: 4 16 4 16;" text="RIVAL" textFill="#2b5b84">
-               <font><Font name="System Bold" size="18.0" /></font>
-            </Label>
-            <StackPane fx:id="containerAvatar2" prefHeight="600.0" prefWidth="350.0">
+            <!-- PERSONAGEM 2 (Rival) -->
+            <VBox alignment="CENTER" spacing="12.0">
                <children>
-                  <ImageView fx:id="imgPersonagemDesfile2" fitHeight="600.0" fitWidth="350.0" pickOnBounds="true" preserveRatio="true" />
-                  <ImageView fx:id="imgRoupaDesfile2" fitHeight="600.0" fitWidth="350.0" pickOnBounds="true" preserveRatio="true" />
+                  <Label fx:id="lblNomeRival"
+                         style="-fx-background-color: rgba(255,255,255,0.94); -fx-background-radius: 18; -fx-border-color: #2b5b84; -fx-border-width: 2.5; -fx-border-radius: 18; -fx-padding: 8 28 8 28;"
+                         text="RIVAL" textFill="#2b5b84">
+                     <font><Font name="Arial Black" size="20.0" /></font>
+                  </Label>
+                  <StackPane fx:id="containerAvatar2" prefHeight="660.0" prefWidth="360.0">
+                     <children>
+                        <ImageView fx:id="imgPersonagemDesfile2" fitHeight="660.0" fitWidth="360.0" pickOnBounds="true" preserveRatio="true" />
+                        <ImageView fx:id="imgSapatoDesfile2" fitHeight="660.0" fitWidth="360.0" pickOnBounds="true" preserveRatio="true" />
+                        <ImageView fx:id="imgCalcaDesfile2" fitHeight="660.0" fitWidth="360.0" pickOnBounds="true" preserveRatio="true" />
+                        <ImageView fx:id="imgRoupaDesfile2" fitHeight="660.0" fitWidth="360.0" pickOnBounds="true" preserveRatio="true" />
+                        <ImageView fx:id="imgAcessorioDesfile2" fitHeight="660.0" fitWidth="360.0" pickOnBounds="true" preserveRatio="true" />
+                     </children>
+                  </StackPane>
                </children>
-            </StackPane>
-         </children>
-      </VBox>
+            </VBox>
 
-      <!-- Painel de Resultado -->
-      <VBox alignment="CENTER" layoutX="1120.0" layoutY="280.0" prefHeight="430.0" prefWidth="410.0" spacing="14.0" style="-fx-background-color: rgba(255, 255, 255, 0.93); -fx-background-radius: 20; -fx-border-color: #d4af37; -fx-border-width: 3; -fx-border-radius: 20; -fx-padding: 25;">
-         <children>
-            <Label text="RESULTADO DO DESFILE" textFill="#8a5a00">
-               <font><Font name="System Bold" size="22.0" /></font>
-            </Label>
-            <Label fx:id="lblPlacarDuelo" text="Calculando notas..." textAlignment="CENTER" textFill="#333333" wrapText="true">
-               <font><Font name="System Bold" size="17.0" /></font>
-            </Label>
-            <Label fx:id="lblMensagemJurados" text="Aguarde o fim do desfile..." textAlignment="CENTER" wrapText="true">
-               <font><Font size="15.0" /></font>
-            </Label>
-            <Label fx:id="lblPontuacao" text="Pontos de Estilo: ..." textFill="#9b287b">
-               <font><Font name="System Bold" size="20.0" /></font>
-            </Label>
-            <Label fx:id="lblMoedasGanhas" text="Moedas Ganhas: ..." textFill="#d49b00">
-               <font><Font name="System Bold" size="20.0" /></font>
-            </Label>
-            <Button onAction="#voltarParaVestiario" prefHeight="42.0" prefWidth="250.0" text="Voltar ao Vestiário" />
-            <Button onAction="#irParaRanking" prefHeight="42.0" prefWidth="250.0" text="Ver Ranking" />
+            <!-- Painel de Resultado -->
+            <VBox alignment="CENTER" prefHeight="500.0" prefWidth="460.0" spacing="18.0"
+                  style="-fx-background-color: rgba(255, 255, 255, 0.96); -fx-background-radius: 25; -fx-border-color: #d4af37; -fx-border-width: 3.5; -fx-border-radius: 25; -fx-padding: 30;">
+               <children>
+                  <Label text="RESULTADO DO DESFILE" textFill="#8a5a00">
+                     <font><Font name="Arial Black" size="24.0" /></font>
+                  </Label>
+                  <Label fx:id="lblPlacarDuelo" text="Calculando notas..." textAlignment="CENTER" textFill="#333333" wrapText="true">
+                     <font><Font name="System Bold" size="19.0" /></font>
+                  </Label>
+                  <Label fx:id="lblMensagemJurados" text="Aguarde o fim do desfile..." textAlignment="CENTER" textFill="#555555" wrapText="true">
+                     <font><Font size="16.0" /></font>
+                  </Label>
+                  <Label fx:id="lblPontuacao" text="Pontos de Estilo: ..." textFill="#9b287b">
+                     <font><Font name="Arial Black" size="22.0" /></font>
+                  </Label>
+                  <Label fx:id="lblMoedasGanhas" text="Moedas Ganhas: ..." textFill="#d49b00">
+                     <font><Font name="Arial Black" size="22.0" /></font>
+                  </Label>
+                  <Button onAction="#voltarParaVestiario" prefHeight="48.0" prefWidth="280.0"
+                          style="-fx-background-color: #E24875; -fx-text-fill: white; -fx-font-family: 'Arial Black'; -fx-font-size: 15px; -fx-background-radius: 24; -fx-cursor: hand;"
+                          text="Voltar ao Vestiário" />
+                  <Button onAction="#irParaRanking" prefHeight="48.0" prefWidth="280.0"
+                          style="-fx-background-color: #8B2252; -fx-text-fill: white; -fx-font-family: 'Arial Black'; -fx-font-size: 15px; -fx-background-radius: 24; -fx-cursor: hand;"
+                          text="Ver Ranking" />
+               </children>
+            </VBox>
          </children>
-      </VBox>
+      </HBox>
    </children>
 </AnchorPane>

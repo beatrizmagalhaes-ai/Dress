@@ -108,4 +108,8 @@ public class JogadorDAO {
             return false;
         }
     }
+
+    public boolean atualizarRecompensaDesfile(int jogadorId, String nomeJogador, int novasMoedas, int novosPontosEstilo, int pontosGanhos, int moedasGanhas) {
+        return atualizarRecompensaDesfile(jogadorId, novasMoedas, novosPontosEstilo);
+    }
 }

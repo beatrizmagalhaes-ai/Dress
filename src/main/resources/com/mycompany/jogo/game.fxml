@@ -129,14 +129,23 @@
             </graphic>
         </Button>
 
-        <!-- 6. Botão SALVAR LOOK -->
+        <!-- 6. Botões SALVAR LOOK e IR PARA DESFILE -->
         <Button fx:id="btnSalvarLook" 
-                layoutX="840.0" 
+                layoutX="760.0" 
                 layoutY="840.0" 
                 onAction="#salvarLook" 
                 prefHeight="60.0" 
-                prefWidth="430.0" 
+                prefWidth="270.0" 
                 styleClass="salvar-btn" 
                 text="SALVAR LOOK" />
+
+        <Button fx:id="btnDesfile" 
+                layoutX="1050.0" 
+                layoutY="840.0" 
+                onAction="#irParaDesfile" 
+                prefHeight="60.0" 
+                prefWidth="230.0" 
+                styleClass="salvar-btn" 
+                text="IR PARA DESFILE" />
     </children>
 </AnchorPane>
