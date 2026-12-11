@@ -111,7 +111,7 @@ public class DesfileController {
         }
     }
 
-    private String resolverCaminho(Roupa roupa, String personagem) {
+    public static String resolverCaminho(Roupa roupa, String personagem) {
         String caminho = roupa.getCaminhoVestida();
         if ("MARCO".equalsIgnoreCase(personagem) && caminho.contains("/vestidas/")) {
             return caminho.replaceFirst("/vestidas/", "/vestidas/marco/");
@@ -197,7 +197,12 @@ public class DesfileController {
 
     private void apurarVencedor() {
         Random random = new Random();
-        Jogador jogador = jogadorDAO.buscarPorNome(GameController.personagemAtual);
+        Jogador jogador = null;
+        try {
+            jogador = jogadorDAO.buscarPorNome(GameController.personagemAtual);
+        } catch (Exception e) {
+            System.err.println("Aviso ao buscar jogador no banco: " + e.getMessage());
+        }
 
         int nivelCarisma = (jogador != null) ? buscarNivelUpgrade(jogador.getId(), "CARISMA") : 1;
         int nivelPatrocinio = (jogador != null) ? buscarNivelUpgrade(jogador.getId(), "PATROCINIO") : 1;
@@ -255,6 +260,25 @@ public class DesfileController {
         lblPontuacao.setText("Pontos de Estilo: +" + pontosGanhos);
         lblMoedasGanhas.setText("Moedas Ganhas: +" + moedasGanhas);
 
+        RankingController.registrarResultadoDesfile(
+            GameController.personagemAtual,
+            moedasGanhas,
+            pontosGanhos,
+            roupaJogador,
+            calcaJogador,
+            sapatoJogador,
+            acessorioJogador
+        );
+
+        RankingController.registrarLookRival(
+            nomeRivalSorteado,
+            notaJogador < notaRival ? 120 : 25,
+            notaRival,
+            roupaRivalSorteada,
+            calcaRivalSorteada,
+            sapatoRivalSorteada
+        );
+
         if (painelResultado != null) {
             painelResultado.setVisible(true);
             FadeTransition fade = new FadeTransition(Duration.seconds(0.5), painelResultado);
@@ -264,16 +288,20 @@ public class DesfileController {
         }
 
         if (jogador != null) {
-            int novoSaldo = jogador.getMoedas() + moedasGanhas;
-            int novosPontos = jogador.getPontosEstilo() + pontosGanhos;
-            jogadorDAO.atualizarRecompensaDesfile(
-                jogador.getId(),
-                jogador.getNome(),
-                novoSaldo,
-                novosPontos,
-                pontosGanhos,
-                moedasGanhas
-            );
+            try {
+                int novoSaldo = jogador.getMoedas() + moedasGanhas;
+                int novosPontos = jogador.getPontosEstilo() + pontosGanhos;
+                jogadorDAO.atualizarRecompensaDesfile(
+                    jogador.getId(),
+                    jogador.getNome(),
+                    novoSaldo,
+                    novosPontos,
+                    pontosGanhos,
+                    moedasGanhas
+                );
+            } catch (Exception e) {
+                System.err.println("Aviso ao salvar recompensa no banco: " + e.getMessage());
+            }
         }
     }
 

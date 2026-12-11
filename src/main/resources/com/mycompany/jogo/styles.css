@@ -154,3 +154,25 @@
     -fx-border-radius: 24;
     -fx-effect: dropshadow(three-pass-box, rgba(139, 34, 82, 0.28), 18, 0, 0, 6);
 }
+
+
+/* ==========================================================================
+5. TELA DE RANKING (ranking.fxml)
+   ========================================================================== */
+
+.ranking-root {
+    -fx-background-image: url("ranking_fundo.png") !important;
+    -fx-background-size: 100% 100%;
+    -fx-background-position: center;
+    -fx-background-repeat: no-repeat;
+}
+
+.podio-tag {
+    -fx-background-color: rgba(255, 255, 255, 0.94);
+    -fx-background-radius: 14;
+    -fx-border-color: #d4af37;
+    -fx-border-width: 2;
+    -fx-border-radius: 14;
+    -fx-padding: 4 12 4 12;
+    -fx-effect: dropshadow(three-pass-box, rgba(0, 0, 0, 0.22), 6, 0, 0, 2);
+}
