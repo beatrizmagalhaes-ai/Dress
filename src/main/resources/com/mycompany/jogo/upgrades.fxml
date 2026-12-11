@@ -1,0 +1,77 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<?import javafx.scene.control.Button?>
+<?import javafx.scene.control.Label?>
+<?import javafx.scene.layout.AnchorPane?>
+<?import javafx.scene.layout.HBox?>
+<?import javafx.scene.layout.VBox?>
+
+<AnchorPane fx:id="upgradesPane"
+            prefHeight="1080.0"
+            prefWidth="1600.0"
+            xmlns="http://javafx.com/javafx/21"
+            xmlns:fx="http://javafx.com/fxml/1"
+            fx:controller="com.mycompany.jogo.UpgradesController">
+
+    <children>
+        <VBox fx:id="mainContainer" alignment="CENTER" spacing="18.0">
+            
+            <!-- Cabeçalho -->
+            <HBox fx:id="headerBox" alignment="CENTER" spacing="25.0"
+                  style="-fx-background-color: rgba(255,255,255,0.65); -fx-border-color: #D4AF37; -fx-border-width: 3px; -fx-background-radius: 30px; -fx-border-radius: 30px; -fx-padding: 12 28 12 28;">
+                <Button fx:id="btnVoltar" onAction="#voltarParaInventario" text="← VOLTAR"
+                        style="-fx-background-color: linear-gradient(to bottom, #E4C4FA, #BA8CE2); -fx-border-color: #D4AF37; -fx-border-width: 2px; -fx-background-radius: 20px; -fx-border-radius: 20px; -fx-text-fill: #5B2C6F; -fx-font-family: 'Arial Black'; -fx-cursor: hand; -fx-padding: 8 18 8 18;" />
+                
+                <Label fx:id="lblTitulo" text="UPGRADES PERMANENTES - MAYARA"
+                       style="-fx-font-family: 'Arial Black'; -fx-text-fill: #5B2C6F;" />
+                
+                <Label fx:id="lblSaldo" text="Moedas: 1000 | Estilo: 0 pts"
+                       style="-fx-background-color: #6B3E26; -fx-border-color: #D4AF37; -fx-border-width: 2.5px; -fx-background-radius: 20px; -fx-border-radius: 20px; -fx-text-fill: #FF70B8; -fx-font-family: 'Arial Black'; -fx-padding: 8 18 8 18;" />
+            </HBox>
+
+            <Label fx:id="lblSubtitulo"
+                   text="Evolua permanentemente seu personagem usando as recompensas ganhas após cada desfile!"
+                   style="-fx-font-family: 'Arial'; -fx-font-weight: bold; -fx-text-fill: #4A1E64; -fx-background-color: rgba(255,255,255,0.55); -fx-background-radius: 15px; -fx-padding: 6 18 6 18;" />
+
+            <!-- Cards dos 3 Upgrades Permanentes -->
+            <HBox fx:id="cardsBox" alignment="CENTER" spacing="28.0">
+                
+                <!-- Card 1: Carisma de Passarela -->
+                <VBox fx:id="cardCarisma" alignment="CENTER" spacing="14.0"
+                      style="-fx-background-color: rgba(244,230,255,0.92); -fx-border-color: #D4AF37; -fx-border-width: 3.5px; -fx-background-radius: 28px; -fx-border-radius: 28px; -fx-padding: 20; -fx-effect: dropshadow(gaussian, rgba(0,0,0,0.22), 10, 0.4, 0, 4);">
+                    <Label fx:id="lblCardTitulo1" text="✨ CARISMA DE PASSARELA" style="-fx-font-family: 'Arial Black'; -fx-text-fill: #5B2C6F;" />
+                    <Label fx:id="lblDesc1" text="Aumenta permanentemente a nota base recebida dos jurados em cada desfile (+15 pts por nível)." wrapText="true" textAlignment="CENTER" style="-fx-text-fill: #4A235A;" />
+                    <Label fx:id="lblNivelCarisma" text="Nível Atual: 0 / 5" style="-fx-font-family: 'Arial Black'; -fx-text-fill: #8E44AD;" />
+                    <Label fx:id="lblBonusCarisma" text="Bônus Ativo: +0 pontos por desfile" style="-fx-font-weight: bold; -fx-text-fill: #1E8449;" />
+                    <Button fx:id="btnUpCarisma" onAction="#comprarCarisma" text="MELHORAR (100 moedas)"
+                            style="-fx-background-color: linear-gradient(to bottom, #D7B4F3, #A569BD); -fx-border-color: #D4AF37; -fx-border-width: 2.5px; -fx-background-radius: 25px; -fx-border-radius: 25px; -fx-text-fill: white; -fx-font-family: 'Arial Black'; -fx-cursor: hand;" />
+                </VBox>
+
+                <!-- Card 2: Patrocínio VIP -->
+                <VBox fx:id="cardPatrocinio" alignment="CENTER" spacing="14.0"
+                      style="-fx-background-color: rgba(244,230,255,0.92); -fx-border-color: #D4AF37; -fx-border-width: 3.5px; -fx-background-radius: 28px; -fx-border-radius: 28px; -fx-padding: 20; -fx-effect: dropshadow(gaussian, rgba(0,0,0,0.22), 10, 0.4, 0, 4);">
+                    <Label fx:id="lblCardTitulo2" text="💰 PATROCÍNIO VIP" style="-fx-font-family: 'Arial Black'; -fx-text-fill: #5B2C6F;" />
+                    <Label fx:id="lblDesc2" text="Gera mais recursos por run! Ganhe +50 moedas extras ao finalizar cada desfile (+50 por nível)." wrapText="true" textAlignment="CENTER" style="-fx-text-fill: #4A235A;" />
+                    <Label fx:id="lblNivelPatrocinio" text="Nível Atual: 0 / 5" style="-fx-font-family: 'Arial Black'; -fx-text-fill: #8E44AD;" />
+                    <Label fx:id="lblBonusPatrocinio" text="Bônus Ativo: +0 moedas por run" style="-fx-font-weight: bold; -fx-text-fill: #1E8449;" />
+                    <Button fx:id="btnUpPatrocinio" onAction="#comprarPatrocinio" text="MELHORAR (120 moedas)"
+                            style="-fx-background-color: linear-gradient(to bottom, #D7B4F3, #A569BD); -fx-border-color: #D4AF37; -fx-border-width: 2.5px; -fx-background-radius: 25px; -fx-border-radius: 25px; -fx-text-fill: white; -fx-font-family: 'Arial Black'; -fx-cursor: hand;" />
+                </VBox>
+
+                <!-- Card 3: Consultoria de Estilo -->
+                <VBox fx:id="cardEstilo" alignment="CENTER" spacing="14.0"
+                      style="-fx-background-color: rgba(244,230,255,0.92); -fx-border-color: #D4AF37; -fx-border-width: 3.5px; -fx-background-radius: 28px; -fx-border-radius: 28px; -fx-padding: 20; -fx-effect: dropshadow(gaussian, rgba(0,0,0,0.22), 10, 0.4, 0, 4);">
+                    <Label fx:id="lblCardTitulo3" text="👑 CONSULTORIA DE ESTILO" style="-fx-font-family: 'Arial Black'; -fx-text-fill: #5B2C6F;" />
+                    <Label fx:id="lblDesc3" text="Multiplica a afinidade com o tema da rodada, garantindo bônus extra de estilo (+10% por nível)." wrapText="true" textAlignment="CENTER" style="-fx-text-fill: #4A235A;" />
+                    <Label fx:id="lblNivelEstilo" text="Nível Atual: 0 / 5" style="-fx-font-family: 'Arial Black'; -fx-text-fill: #8E44AD;" />
+                    <Label fx:id="lblBonusEstilo" text="Bônus Ativo: +0% bônus de tema" style="-fx-font-weight: bold; -fx-text-fill: #1E8449;" />
+                    <Button fx:id="btnUpEstilo" onAction="#comprarEstilo" text="MELHORAR (150 moedas)"
+                            style="-fx-background-color: linear-gradient(to bottom, #D7B4F3, #A569BD); -fx-border-color: #D4AF37; -fx-border-width: 2.5px; -fx-background-radius: 25px; -fx-border-radius: 25px; -fx-text-fill: white; -fx-font-family: 'Arial Black'; -fx-cursor: hand;" />
+                </VBox>
+
+            </HBox>
+
+            <Label fx:id="lblFeedback" text="" style="-fx-font-family: 'Arial Black'; -fx-text-fill: #5B2C6F;" />
+        </VBox>
+    </children>
+</AnchorPane>

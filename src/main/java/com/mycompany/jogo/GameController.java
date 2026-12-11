@@ -21,7 +21,9 @@ import javafx.util.Duration;
 import java.io.IOException;
 import java.io.InputStream;
 import java.util.ArrayList;
+import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
 
 public class GameController {
 
@@ -30,6 +32,10 @@ public class GameController {
     public static String imagemBonecoAtual = "mayaraBase.png";
     public static int rodadaAtual = 1;
     public static Roupa roupaVindaDoInventario = null;
+
+    // Guarda o look vestido/salvo e o saldo em memória de cada personagem
+    private static final Map<String, Roupa[]> looksPorPersonagem = new HashMap<>();
+    public static final Map<String, Integer> saldoEmMemoria = new HashMap<>();
 
     @FXML private AnchorPane gamePane;
     @FXML private Button btnVoltar;
@@ -99,24 +105,60 @@ public class GameController {
         configurarCamadas();
         configurarSlots();
 
-        // 5. Atualiza dados do banco
+        // 5. Atualiza dados do banco ou memória
         atualizarDadosJogador();
 
         // 6. Inicia na primeira aba (Vestidos para meninas / Conjuntos para o Marco)
         categoriaAtual = "";
         mostrarVestidos();
 
-        // 7. Se veio uma peça clicada do Inventário, veste automaticamente
+        // 7. Restaura o look que já estava vestido/salvo neste personagem
+        restaurarLookSalvo();
+
+        // 8. Se veio uma peça clicada do Inventário, veste automaticamente por cima
         if (roupaVindaDoInventario != null) {
             Roupa peca = roupaVindaDoInventario;
             roupaVindaDoInventario = null;
             vestirPecaEspecifica(peca);
         }
 
-        // 8. Responsividade automática para qualquer resolução de janela
+        // 9. Responsividade automática para qualquer resolução de janela
         gamePane.widthProperty().addListener((obs, o, n) -> reposicionarElementos());
         gamePane.heightProperty().addListener((obs, o, n) -> reposicionarElementos());
         Platform.runLater(this::reposicionarElementos);
+    }
+
+    private void salvarLookEmMemoria() {
+        String chave = personagemAtual.toUpperCase();
+        looksPorPersonagem.put(chave, new Roupa[]{sapatoAtual, calcaAtual, roupaCimaAtual, acessorioAtual});
+        prepararDadosDesfile();
+    }
+
+    private void restaurarLookSalvo() {
+        String chave = personagemAtual.toUpperCase();
+        Roupa[] salvo = looksPorPersonagem.get(chave);
+        if (salvo == null) return;
+
+        sapatoAtual = salvo[0];
+        calcaAtual = salvo[1];
+        roupaCimaAtual = salvo[2];
+        acessorioAtual = salvo[3];
+
+        if (sapatoAtual != null) {
+            carregarImagem(imgSapatoEquipado, resolverCaminhoVestida(sapatoAtual));
+        }
+        if (calcaAtual != null) {
+            carregarImagem(imgCalcaEquipada, resolverCaminhoVestida(calcaAtual));
+        }
+        if (roupaCimaAtual != null) {
+            carregarImagem(imgRoupaEquipada, resolverCaminhoVestida(roupaCimaAtual));
+        }
+        if (acessorioAtual != null) {
+            carregarImagem(imgAcessorioEquipado, resolverCaminhoVestida(acessorioAtual));
+        }
+
+        atualizarEstadoCorpoBase();
+        configurarCamadas();
     }
 
     private void reposicionarElementos() {
@@ -358,15 +400,19 @@ public class GameController {
     }
 
     private void atualizarDadosJogador() {
+        String chave = personagemAtual.toUpperCase();
         try {
             jogadorLogado = jogadorDAO.buscarPorNome(personagemAtual);
         } catch (Exception e) {
             System.err.println("Aviso ao buscar jogador: " + e.getMessage());
         }
+
         if (jogadorLogado != null) {
+            saldoEmMemoria.put(chave, jogadorLogado.getMoedas());
             lblMoedas.setText(String.valueOf(jogadorLogado.getMoedas()));
         } else {
-            lblMoedas.setText("0");
+            int saldoAtual = saldoEmMemoria.computeIfAbsent(chave, k -> 1000);
+            lblMoedas.setText(String.valueOf(saldoAtual));
         }
     }
 
@@ -419,6 +465,7 @@ public class GameController {
 
     @FXML
     private void sairOuAbrirLoja() throws IOException {
+        salvarLookEmMemoria();
         App.setRoot("loja");
     }
 
@@ -590,6 +637,7 @@ public class GameController {
 
         atualizarEstadoCorpoBase();
         configurarCamadas();
+        salvarLookEmMemoria();
     }
 
     private void limparSlots() {
@@ -619,6 +667,7 @@ public class GameController {
 
     @FXML
     private void voltarParaSelecao() throws IOException {
+        salvarLookEmMemoria();
         App.setRoot("secondary");
     }
 
@@ -641,43 +690,62 @@ public class GameController {
 
     @FXML
     private void salvarLook() {
-        prepararDadosDesfile();
+        salvarLookEmMemoria();
+        String chave = personagemAtual.toUpperCase();
 
-        int moedasGanhas = 0;
-        if (roupaCimaAtual != null) moedasGanhas += Math.max(10, roupaCimaAtual.getPontos());
-        if (calcaAtual != null) moedasGanhas += Math.max(10, calcaAtual.getPontos());
-        if (sapatoAtual != null) moedasGanhas += Math.max(10, sapatoAtual.getPontos());
-        if (acessorioAtual != null) moedasGanhas += Math.max(10, acessorioAtual.getPontos());
-
-        if (moedasGanhas == 0) {
-            moedasGanhas = 10;
+        int pontosLook = 0;
+        int pecasVestidas = 0;
+        Roupa[] pecas = {sapatoAtual, calcaAtual, roupaCimaAtual, acessorioAtual};
+        for (Roupa r : pecas) {
+            if (r != null) {
+                pontosLook += r.getPontosEstilo();
+                pecasVestidas++;
+            }
         }
 
-        int saldoAtual = 0;
-        try {
-            saldoAtual = Integer.parseInt(lblMoedas.getText().trim());
-        } catch (NumberFormatException ignored) {
-        }
+        int moedasGanhas = (pecasVestidas > 0) ? Math.max(50, pontosLook / 2) : 0;
 
-        int novoSaldo = saldoAtual + moedasGanhas;
-        lblMoedas.setText(String.valueOf(novoSaldo));
+        if (moedasGanhas > 0) {
+            int saldoAnterior = (jogadorLogado != null)
+                    ? jogadorLogado.getMoedas()
+                    : saldoEmMemoria.getOrDefault(chave, 1000);
 
-        if (jogadorLogado != null) {
-            jogadorLogado.setMoedas(novoSaldo);
-            jogadorDAO.atualizarMoedas(jogadorLogado.getId(), novoSaldo);
+            int novoSaldo = saldoAnterior + moedasGanhas;
+            saldoEmMemoria.put(chave, novoSaldo);
+            lblMoedas.setText(String.valueOf(novoSaldo));
+
+            if (jogadorLogado != null) {
+                int novosPontos = jogadorLogado.getPontosEstilo() + pontosLook;
+                jogadorLogado.setMoedas(novoSaldo);
+                jogadorLogado.setPontosEstilo(novosPontos);
+
+                try {
+                    jogadorDAO.atualizarRecompensaDesfile(
+                        jogadorLogado.getId(),
+                        jogadorLogado.getNome(),
+                        novoSaldo,
+                        novosPontos,
+                        pontosLook,
+                        moedasGanhas
+                    );
+                } catch (Exception e) {
+                    System.err.println("Aviso ao salvar moedas do look no banco: " + e.getMessage());
+                }
+            }
         }
 
         if (btnSalvarLook != null) {
-            btnSalvarLook.setText("SALVO! +" + moedasGanhas);
-            PauseTransition pausa = new PauseTransition(Duration.seconds(2));
-            pausa.setOnFinished(e -> btnSalvarLook.setText("SALVAR LOOK"));
-            pausa.play();
+            String textoOriginal = btnSalvarLook.getText();
+            btnSalvarLook.setText(moedasGanhas > 0 ? "+" + moedasGanhas + " MOEDAS! ✔" : "LOOK SALVO! ✔");
+            PauseTransition pause = new PauseTransition(Duration.seconds(1.5));
+            pause.setOnFinished(e -> btnSalvarLook.setText(textoOriginal));
+            pause.play();
         }
     }
 
     @FXML
     private void irParaDesfile() throws IOException {
-        prepararDadosDesfile();
+        salvarLookEmMemoria();
         App.setRoot("desfile");
     }
 }
