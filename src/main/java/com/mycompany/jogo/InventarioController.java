@@ -18,6 +18,7 @@ public class InventarioController {
 
     @FXML private AnchorPane inventarioPane;
     @FXML private Button btnVoltar;
+    @FXML private Button btnUpgrades;
 
     @FXML private ImageView imgInv1, imgInv2, imgInv3;
     @FXML private ImageView imgInv4, imgInv5, imgInv6;
@@ -75,6 +76,28 @@ public class InventarioController {
             btnVoltar.setLayoutY(h * 0.048);
             btnVoltar.setPrefWidth(w * 0.088);
             btnVoltar.setPrefHeight(h * 0.115);
+        }
+
+        if (btnUpgrades != null) {
+            btnUpgrades.setLayoutX(w * 0.775);
+            btnUpgrades.setLayoutY(h * 0.072);
+            btnUpgrades.setPrefWidth(w * 0.140);
+            btnUpgrades.setPrefHeight(h * 0.062);
+
+            double fonte = Math.max(10, w * 0.0115);
+            btnUpgrades.setStyle(String.format(
+                "-fx-background-color: linear-gradient(to bottom, #E4C4FA, #BA8CE2); " +
+                "-fx-border-color: #D4AF37; " +
+                "-fx-border-width: 2.5px; " +
+                "-fx-background-radius: 25px; " +
+                "-fx-border-radius: 25px; " +
+                "-fx-text-fill: #5B2C6F; " +
+                "-fx-font-family: 'Arial Black'; " +
+                "-fx-font-size: %.1fpx; " +
+                "-fx-cursor: hand; " +
+                "-fx-effect: dropshadow(gaussian, rgba(61,26,0,0.45), 4, 0.5, 0, 2);",
+                fonte
+            ));
         }
 
         ImageView[] slots = {imgInv1, imgInv2, imgInv3, imgInv4, imgInv5, imgInv6, imgInv7, imgInv8, imgInv9};
@@ -187,5 +210,10 @@ public class InventarioController {
     @FXML
     private void voltarParaLoja() throws IOException {
         App.setRoot("loja");
+    }
+
+    @FXML
+    private void irParaUpgrades() throws IOException {
+        App.setRoot("upgrades");
     }
 }

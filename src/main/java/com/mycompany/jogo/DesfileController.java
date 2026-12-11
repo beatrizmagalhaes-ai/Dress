@@ -1,7 +1,7 @@
 package com.mycompany.jogo;
 
 import com.mycompany.jogo.dao.JogadorDAO;
-import com.mycompany.jogo.database.DatabaseConnection;
+import com.mycompany.jogo.dao.UpgradeDAO;
 import com.mycompany.jogo.model.Jogador;
 import javafx.animation.FadeTransition;
 import javafx.animation.TranslateTransition;
@@ -17,12 +17,9 @@ import javafx.util.Duration;
 
 import java.io.IOException;
 import java.io.InputStream;
-import java.sql.Connection;
-import java.sql.PreparedStatement;
-import java.sql.ResultSet;
-import java.sql.SQLException;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Map;
 import java.util.Random;
 
 public class DesfileController {
@@ -207,9 +204,6 @@ public class DesfileController {
             System.err.println("Aviso ao buscar jogador no banco: " + e.getMessage());
         }
 
-        int nivelCarisma = (jogador != null) ? buscarNivelUpgrade(jogador.getId(), "CARISMA") : 1;
-        int nivelPatrocinio = (jogador != null) ? buscarNivelUpgrade(jogador.getId(), "PATROCINIO") : 1;
-
         int baseJogador = 0;
         boolean acertouTema = false;
         Roupa[] pecasJogador = {roupaJogador, calcaJogador, sapatoJogador, acessorioJogador};
@@ -223,8 +217,16 @@ public class DesfileController {
             }
         }
 
-        int bonusTema = acertouTema ? 25 : 0;
-        int bonusCarisma = (nivelCarisma - 1) * 15;
+        // Busca os bônus permanentes comprados na tela de Upgrades
+        int bonusCarisma = UpgradesController.getBonusPontosCarisma(GameController.personagemAtual);
+        int bonusMoedas = UpgradesController.getBonusMoedasPatrocinio(GameController.personagemAtual);
+        Map<String, Integer> niveisUp = new UpgradeDAO().buscarNiveisPorPersonagem(GameController.personagemAtual);
+        int nivelEstilo = niveisUp.getOrDefault("ESTILO", 0);
+
+        // Aplica multiplicador do upgrade Consultoria de Estilo (+10% por nível) sobre o bônus de tema
+        int bonusTemaBase = acertouTema ? 25 : 0;
+        int bonusTema = (int) Math.round(bonusTemaBase * (1.0 + (nivelEstilo * 0.10)));
+
         int notaJuradosJogador = random.nextInt(21) + 10;
         int notaJogador = baseJogador + bonusTema + bonusCarisma + notaJuradosJogador;
 
@@ -241,12 +243,11 @@ public class DesfileController {
 
         int pontosGanhos;
         int moedasGanhas;
-        int bonusPatrocinio = (nivelPatrocinio - 1) * 50;
 
         if (notaJogador >= notaRival) {
             lblMensagemJurados.setText("VITÓRIA! Você arrasou na passarela e venceu " + nomeRivalSorteado + "!");
             pontosGanhos = notaJogador + 50;
-            moedasGanhas = 150 + bonusPatrocinio;
+            moedasGanhas = 150 + bonusMoedas;
 
             if (GameController.rodadaAtual < 4) {
                 GameController.rodadaAtual++;
@@ -256,7 +257,7 @@ public class DesfileController {
         } else {
             lblMensagemJurados.setText(nomeRivalSorteado + " venceu desta vez! Junte moedas e compre roupas melhores na Loja!");
             pontosGanhos = Math.max(15, notaJogador / 2);
-            moedasGanhas = 30;
+            moedasGanhas = 30 + (bonusMoedas / 2);
             GameController.rodadaAtual = 1;
         }
 
@@ -314,22 +315,6 @@ public class DesfileController {
                 System.err.println("Aviso ao salvar recompensa no banco: " + e.getMessage());
             }
         }
-    }
-
-    private int buscarNivelUpgrade(int idJogador, String tipoUpgrade) {
-        String sql = "SELECT nivel FROM upgrades WHERE jogador_id = ? AND tipo_upgrade = ?";
-        try (Connection conn = DatabaseConnection.getConnection();
-             PreparedStatement stmt = conn.prepareStatement(sql)) {
-            stmt.setInt(1, idJogador);
-            stmt.setString(2, tipoUpgrade);
-            ResultSet rs = stmt.executeQuery();
-            if (rs.next()) {
-                return rs.getInt("nivel");
-            }
-        } catch (SQLException e) {
-            System.err.println("Erro ao buscar upgrade: " + e.getMessage());
-        }
-        return 1;
     }
 
     private void carregarImagem(ImageView view, String caminho) {

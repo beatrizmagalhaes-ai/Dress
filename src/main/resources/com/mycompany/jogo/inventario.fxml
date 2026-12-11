@@ -16,6 +16,9 @@
         <!-- Botão VOLTAR invisível por cima da seta no canto superior esquerdo -->
         <Button fx:id="btnVoltar" onAction="#voltarParaLoja" styleClass="invisible-btn" />
 
+        <!-- Botão UPGRADES no lado direito da barra superior (vale para todos os personagens) -->
+        <Button fx:id="btnUpgrades" onAction="#irParaUpgrades" text="UPGRADES" />
+
         <!-- Os 9 Slots das Molduras Douradas (3x3) clicáveis para vestir -->
         <ImageView fx:id="imgInv1" onMouseClicked="#equiparSlot1" pickOnBounds="true" preserveRatio="true" style="-fx-cursor: hand;" />
         <ImageView fx:id="imgInv2" onMouseClicked="#equiparSlot2" pickOnBounds="true" preserveRatio="true" style="-fx-cursor: hand;" />
