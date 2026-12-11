@@ -32,6 +32,7 @@ public class GameController {
     public static String imagemBonecoAtual = "mayaraBase.png";
     public static int rodadaAtual = 1;
     public static Roupa roupaVindaDoInventario = null;
+    public static int moedasGlobais = -1;
 
     // Guarda o look vestido/salvo e o saldo em memória de cada personagem
     private static final Map<String, Roupa[]> looksPorPersonagem = new HashMap<>();
@@ -391,8 +392,9 @@ public class GameController {
         }
 
         if ("BEATRIZ".equalsIgnoreCase(personagemAtual)
-                && "CALCA".equalsIgnoreCase(roupa.getCategoria())
-                && caminho.contains("/vestidas/")) {
+                && ("CALCA".equalsIgnoreCase(roupa.getCategoria()) || "SAPATO".equalsIgnoreCase(roupa.getCategoria()))
+                && caminho.contains("/vestidas/")
+                && !caminho.contains("/vestidas/beatriz/")) {
             return caminho.replaceFirst("/vestidas/", "/vestidas/beatriz/");
         }
 

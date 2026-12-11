@@ -132,6 +132,8 @@ public class InventarioController {
             }
         }
 
+        minhasRoupas.sort((a, b) -> Integer.compare(a.getPreco(), b.getPreco()));
+
         ImageView[] slots = {imgInv1, imgInv2, imgInv3, imgInv4, imgInv5, imgInv6, imgInv7, imgInv8, imgInv9};
         for (int i = 0; i < 9; i++) {
             if (slots[i] == null) continue;
