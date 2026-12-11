@@ -404,16 +404,27 @@ public class GameController {
     private void atualizarDadosJogador() {
         String chave = personagemAtual.toUpperCase();
         try {
-            jogadorLogado = jogadorDAO.buscarPorNome(personagemAtual);
+            jogadorLogado = jogadorDAO.buscarPorNome(chave);
         } catch (Exception e) {
             System.err.println("Aviso ao buscar jogador: " + e.getMessage());
         }
 
-        if (jogadorLogado != null) {
-            saldoEmMemoria.put(chave, jogadorLogado.getMoedas());
-            lblMoedas.setText(String.valueOf(jogadorLogado.getMoedas()));
+        int saldoAtual;
+        if (moedasGlobais >= 0) {
+            saldoAtual = moedasGlobais;
+            if (jogadorLogado != null) {
+                jogadorLogado.setMoedas(saldoAtual);
+            }
+        } else if (jogadorLogado != null) {
+            saldoAtual = (jogadorLogado.getMoedas() == 0) ? 1000 : jogadorLogado.getMoedas();
+            jogadorLogado.setMoedas(saldoAtual);
         } else {
-            int saldoAtual = saldoEmMemoria.computeIfAbsent(chave, k -> 1000);
+            saldoAtual = saldoEmMemoria.getOrDefault(chave, 1000);
+        }
+
+        moedasGlobais = saldoAtual;
+        saldoEmMemoria.put(chave, saldoAtual);
+        if (lblMoedas != null) {
             lblMoedas.setText(String.valueOf(saldoAtual));
         }
     }
@@ -708,13 +719,16 @@ public class GameController {
         int moedasGanhas = (pecasVestidas > 0) ? Math.max(50, pontosLook / 2) : 0;
 
         if (moedasGanhas > 0) {
-            int saldoAnterior = (jogadorLogado != null)
-                    ? jogadorLogado.getMoedas()
-                    : saldoEmMemoria.getOrDefault(chave, 1000);
+            int saldoAnterior = (moedasGlobais >= 0)
+                    ? moedasGlobais
+                    : ((jogadorLogado != null) ? jogadorLogado.getMoedas() : saldoEmMemoria.getOrDefault(chave, 1000));
 
             int novoSaldo = saldoAnterior + moedasGanhas;
+            moedasGlobais = novoSaldo;
             saldoEmMemoria.put(chave, novoSaldo);
-            lblMoedas.setText(String.valueOf(novoSaldo));
+            if (lblMoedas != null) {
+                lblMoedas.setText(String.valueOf(novoSaldo));
+            }
 
             if (jogadorLogado != null) {
                 int novosPontos = jogadorLogado.getPontosEstilo() + pontosLook;

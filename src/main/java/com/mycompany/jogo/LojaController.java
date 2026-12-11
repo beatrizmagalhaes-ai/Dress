@@ -170,15 +170,25 @@ public class LojaController {
 
     private void atualizarDadosJogador() {
         try {
-            jogadorLogado = jogadorDAO.buscarPorNome(GameController.personagemAtual);
+            jogadorLogado = jogadorDAO.buscarPorNome(GameController.personagemAtual.toUpperCase());
         } catch (Exception e) {
             System.err.println("Erro ao buscar jogador na loja: " + e.getMessage());
         }
 
-        if (GameController.moedasGlobais < 0) {
-            GameController.moedasGlobais = (jogadorLogado != null) ? jogadorLogado.getMoedas() : 0;
-        } else if (jogadorLogado != null) {
-            jogadorLogado.setMoedas(GameController.moedasGlobais);
+        if (jogadorLogado != null) {
+            if (jogadorLogado.getMoedas() == 0 && GameController.moedasGlobais <= 0) {
+                GameController.moedasGlobais = 1000;
+                jogadorLogado.setMoedas(1000);
+                jogadorDAO.atualizarMoedas(jogadorLogado.getId(), 1000);
+            } else if (GameController.moedasGlobais <= 0) {
+                GameController.moedasGlobais = jogadorLogado.getMoedas();
+            } else {
+                jogadorLogado.setMoedas(GameController.moedasGlobais);
+            }
+        } else {
+            if (GameController.moedasGlobais <= 0) {
+                GameController.moedasGlobais = 1000;
+            }
         }
 
         if (lblMoedas != null) {

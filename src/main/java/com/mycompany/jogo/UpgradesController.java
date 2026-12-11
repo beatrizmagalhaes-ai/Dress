@@ -179,9 +179,18 @@ public class UpgradesController {
     private void carregarDadosJogador(String personagem) {
         jogadorAtual = jogadorDAO.buscarPorNome(personagem);
         if (jogadorAtual != null) {
-            moedasDisponiveis = jogadorAtual.getMoedas();
+            if (jogadorAtual.getMoedas() == 0 && GameController.moedasGlobais <= 0) {
+                moedasDisponiveis = 1000;
+                jogadorAtual.setMoedas(1000);
+                jogadorDAO.atualizarMoedas(jogadorAtual.getId(), 1000);
+            } else {
+                moedasDisponiveis = jogadorAtual.getMoedas();
+            }
             pontosEstilo = jogadorAtual.getPontosEstilo();
+        } else if (GameController.moedasGlobais > 0) {
+            moedasDisponiveis = GameController.moedasGlobais;
         }
+        GameController.moedasGlobais = moedasDisponiveis;
     }
 
     private void carregarNiveisUpgrades(String personagem) {
@@ -248,6 +257,7 @@ public class UpgradesController {
         String personagem = GameController.personagemAtual.toUpperCase();
         int novoNivel = nivelAtual + 1;
         moedasDisponiveis -= custo;
+        GameController.moedasGlobais = moedasDisponiveis;
 
         if ("CARISMA".equals(tipo)) nivelCarisma = novoNivel;
         if ("PATROCINIO".equals(tipo)) nivelPatrocinio = novoNivel;
