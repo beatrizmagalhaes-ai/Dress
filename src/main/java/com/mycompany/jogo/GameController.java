@@ -29,6 +29,7 @@ public class GameController {
     public static String fundoAtual = "fundoMayara.png";
     public static String imagemBonecoAtual = "mayaraBase.png";
     public static int rodadaAtual = 1;
+    public static Roupa roupaVindaDoInventario = null;
 
     @FXML private AnchorPane gamePane;
     @FXML private Button btnVoltar;
@@ -105,7 +106,14 @@ public class GameController {
         categoriaAtual = "";
         mostrarVestidos();
 
-        // 7. Responsividade automática para qualquer resolução de janela
+        // 7. Se veio uma peça clicada do Inventário, veste automaticamente
+        if (roupaVindaDoInventario != null) {
+            Roupa peca = roupaVindaDoInventario;
+            roupaVindaDoInventario = null;
+            vestirPecaEspecifica(peca);
+        }
+
+        // 8. Responsividade automática para qualquer resolução de janela
         gamePane.widthProperty().addListener((obs, o, n) -> reposicionarElementos());
         gamePane.heightProperty().addListener((obs, o, n) -> reposicionarElementos());
         Platform.runLater(this::reposicionarElementos);
@@ -350,7 +358,11 @@ public class GameController {
     }
 
     private void atualizarDadosJogador() {
-        jogadorLogado = jogadorDAO.buscarPorNome(personagemAtual);
+        try {
+            jogadorLogado = jogadorDAO.buscarPorNome(personagemAtual);
+        } catch (Exception e) {
+            System.err.println("Aviso ao buscar jogador: " + e.getMessage());
+        }
         if (jogadorLogado != null) {
             lblMoedas.setText(String.valueOf(jogadorLogado.getMoedas()));
         } else {
@@ -503,8 +515,11 @@ public class GameController {
 
     private void vestirRoupa(int indice) {
         if (roupasAtuais == null || indice >= roupasAtuais.size()) return;
+        vestirPecaEspecifica(roupasAtuais.get(indice));
+    }
 
-        Roupa selecionada = roupasAtuais.get(indice);
+    private void vestirPecaEspecifica(Roupa selecionada) {
+        if (selecionada == null) return;
         String categoria = selecionada.getCategoria().toUpperCase();
 
         switch (categoria) {
