@@ -30,6 +30,7 @@ public class GameController {
     public static String imagemBonecoAtual = "mayaraBase.png";
     public static int rodadaAtual = 1;
     public static Roupa roupaVindaDoInventario = null;
+    public static int moedasGlobais = -1;
 
     @FXML private AnchorPane gamePane;
     @FXML private Button btnVoltar;
@@ -99,7 +100,7 @@ public class GameController {
         configurarCamadas();
         configurarSlots();
 
-        // 5. Atualiza dados do banco
+        // 5. Atualiza dados do banco e sincroniza moedasGlobais
         atualizarDadosJogador();
 
         // 6. Inicia na primeira aba (Vestidos para meninas / Conjuntos para o Marco)
@@ -349,8 +350,9 @@ public class GameController {
         }
 
         if ("BEATRIZ".equalsIgnoreCase(personagemAtual)
-                && "CALCA".equalsIgnoreCase(roupa.getCategoria())
-                && caminho.contains("/vestidas/")) {
+                && ("CALCA".equalsIgnoreCase(roupa.getCategoria()) || "SAPATO".equalsIgnoreCase(roupa.getCategoria()))
+                && caminho.contains("/vestidas/")
+                && !caminho.contains("/vestidas/beatriz/")) {
             return caminho.replaceFirst("/vestidas/", "/vestidas/beatriz/");
         }
 
@@ -363,10 +365,19 @@ public class GameController {
         } catch (Exception e) {
             System.err.println("Aviso ao buscar jogador: " + e.getMessage());
         }
+
         if (jogadorLogado != null) {
-            lblMoedas.setText(String.valueOf(jogadorLogado.getMoedas()));
-        } else {
-            lblMoedas.setText("0");
+            if (moedasGlobais < 0) {
+                moedasGlobais = jogadorLogado.getMoedas();
+            } else {
+                jogadorLogado.setMoedas(moedasGlobais);
+            }
+        } else if (moedasGlobais < 0) {
+            moedasGlobais = 0;
+        }
+
+        if (lblMoedas != null) {
+            lblMoedas.setText(String.valueOf(moedasGlobais));
         }
     }
 
@@ -660,6 +671,7 @@ public class GameController {
         }
 
         int novoSaldo = saldoAtual + moedasGanhas;
+        moedasGlobais = novoSaldo;
         lblMoedas.setText(String.valueOf(novoSaldo));
 
         if (jogadorLogado != null) {

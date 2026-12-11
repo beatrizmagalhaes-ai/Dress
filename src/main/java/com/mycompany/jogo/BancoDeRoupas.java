@@ -63,17 +63,15 @@ public class BancoDeRoupas {
         todasAsRoupas.add(new Roupa("s8", "Sapatilha Brilho Azul", "SAPATO", "/com/mycompany/jogo/icones/sapato8.png", "/com/mycompany/jogo/vestidas/sapato8.png", 160, 500));
         todasAsRoupas.add(new Roupa("s9", "Sapatilha Brilho Dourada", "SAPATO", "/com/mycompany/jogo/icones/sapato9.png", "/com/mycompany/jogo/vestidas/sapato9.png", 180, 600));
 
-        // ================= MARCO: CONJUNTOS (INICIAIS + LOJA) =================
+        // ================= MARCO: CONJUNTOS (SOMENTE INICIAIS) =================
         todasAsRoupas.add(new Roupa("cm1", "Conjunto Marco 1", "CONJUNTO_M", "/com/mycompany/jogo/icones/marco/conjunto1.png", "/com/mycompany/jogo/vestidas/marco/conjunto1.png", 50));
         todasAsRoupas.add(new Roupa("cm2", "Conjunto Marco 2", "CONJUNTO_M", "/com/mycompany/jogo/icones/marco/conjunto2.png", "/com/mycompany/jogo/vestidas/marco/conjunto2.png", 60));
         todasAsRoupas.add(new Roupa("cm3", "Conjunto Marco 3", "CONJUNTO_M", "/com/mycompany/jogo/icones/marco/conjunto3.png", "/com/mycompany/jogo/vestidas/marco/conjunto3.png", 70));
         todasAsRoupas.add(new Roupa("cm4", "Conjunto Marco 4", "CONJUNTO_M", "/com/mycompany/jogo/icones/marco/conjunto4.png", "/com/mycompany/jogo/vestidas/marco/conjunto4.png", 80));
         todasAsRoupas.add(new Roupa("cm5", "Conjunto Marco 5", "CONJUNTO_M", "/com/mycompany/jogo/icones/marco/conjunto5.png", "/com/mycompany/jogo/vestidas/marco/conjunto5.png", 90));
         todasAsRoupas.add(new Roupa("cm6", "Conjunto Marco 6", "CONJUNTO_M", "/com/mycompany/jogo/icones/marco/conjunto6.png", "/com/mycompany/jogo/vestidas/marco/conjunto6.png", 100));
-        todasAsRoupas.add(new Roupa("cm7", "Smoking Gala", "CONJUNTO_M", "/com/mycompany/jogo/icones/marco/conjunto7.png", "/com/mycompany/jogo/vestidas/marco/conjunto7.png", 280, 850));
-        todasAsRoupas.add(new Roupa("cm8", "Terno VIP", "CONJUNTO_M", "/com/mycompany/jogo/icones/marco/conjunto8.png", "/com/mycompany/jogo/vestidas/marco/conjunto8.png", 350, 1000));
 
-        // ================= MARCO: CAMISAS (INICIAIS + LOJA) =================
+        // ================= MARCO: CAMISAS (INICIAIS + 3 NA LOJA) =================
         todasAsRoupas.add(new Roupa("bm1", "Camisa Marco 1", "CAMISA_M", "/com/mycompany/jogo/icones/marco/camisa1.png", "/com/mycompany/jogo/vestidas/marco/camisa1.png", 35));
         todasAsRoupas.add(new Roupa("bm2", "Camisa Marco 2", "CAMISA_M", "/com/mycompany/jogo/icones/marco/camisa2.png", "/com/mycompany/jogo/vestidas/marco/camisa2.png", 45));
         todasAsRoupas.add(new Roupa("bm3", "Camisa Marco 3", "CAMISA_M", "/com/mycompany/jogo/icones/marco/camisa3.png", "/com/mycompany/jogo/vestidas/marco/camisa3.png", 55));
@@ -82,8 +80,9 @@ public class BancoDeRoupas {
         todasAsRoupas.add(new Roupa("bm6", "Camisa Marco 6", "CAMISA_M", "/com/mycompany/jogo/icones/marco/camisa6.png", "/com/mycompany/jogo/vestidas/marco/camisa6.png", 85));
         todasAsRoupas.add(new Roupa("bm7", "Jaqueta Couro", "CAMISA_M", "/com/mycompany/jogo/icones/marco/camisa7.png", "/com/mycompany/jogo/vestidas/marco/camisa7.png", 160, 450));
         todasAsRoupas.add(new Roupa("bm8", "Camisa Social Luxo", "CAMISA_M", "/com/mycompany/jogo/icones/marco/camisa8.png", "/com/mycompany/jogo/vestidas/marco/camisa8.png", 220, 650));
+        todasAsRoupas.add(new Roupa("bm9", "Camisa Casual VIP", "CAMISA_M", "/com/mycompany/jogo/icones/marco/camisa9.png", "/com/mycompany/jogo/vestidas/marco/camisa9.png", 280, 850));
 
-        // ================= MARCO: CALÇAS (INICIAIS + LOJA) =================
+        // ================= MARCO: CALÇAS (INICIAIS + 3 NA LOJA) =================
         todasAsRoupas.add(new Roupa("cam1", "Calça Marco 1", "CALCA_M", "/com/mycompany/jogo/icones/marco/calca1.png", "/com/mycompany/jogo/vestidas/marco/calca1.png", 40));
         todasAsRoupas.add(new Roupa("cam2", "Calça Marco 2", "CALCA_M", "/com/mycompany/jogo/icones/marco/calca2.png", "/com/mycompany/jogo/vestidas/marco/calca2.png", 50));
         todasAsRoupas.add(new Roupa("cam3", "Calça Marco 3", "CALCA_M", "/com/mycompany/jogo/icones/marco/calca3.png", "/com/mycompany/jogo/vestidas/marco/calca3.png", 60));
@@ -92,8 +91,9 @@ public class BancoDeRoupas {
         todasAsRoupas.add(new Roupa("cam6", "Calça Marco 6", "CALCA_M", "/com/mycompany/jogo/icones/marco/calca6.png", "/com/mycompany/jogo/vestidas/marco/calca6.png", 90));
         todasAsRoupas.add(new Roupa("cam7", "Calça Alfaiataria", "CALCA_M", "/com/mycompany/jogo/icones/marco/calca7.png", "/com/mycompany/jogo/vestidas/marco/calca7.png", 190, 550));
         todasAsRoupas.add(new Roupa("cam8", "Calça Street VIP", "CALCA_M", "/com/mycompany/jogo/icones/marco/calca8.png", "/com/mycompany/jogo/vestidas/marco/calca8.png", 250, 750));
+        todasAsRoupas.add(new Roupa("cam9", "Calça Social VIP", "CALCA_M", "/com/mycompany/jogo/icones/marco/calca9.png", "/com/mycompany/jogo/vestidas/marco/calca9.png", 350, 1000));
 
-        // ================= MARCO: ACESSÓRIOS (INICIAIS + LOJA) =================
+        // ================= MARCO: ACESSÓRIOS (INICIAIS + 1 RELÓGIO NA LOJA) =================
         todasAsRoupas.add(new Roupa("am1", "Acessório Marco 1", "ACESSORIO_M", "/com/mycompany/jogo/icones/marco/acessorio1.png", "/com/mycompany/jogo/vestidas/marco/acessorio1.png", 30));
         todasAsRoupas.add(new Roupa("am2", "Acessório Marco 2", "ACESSORIO_M", "/com/mycompany/jogo/icones/marco/acessorio2.png", "/com/mycompany/jogo/vestidas/marco/acessorio2.png", 40));
         todasAsRoupas.add(new Roupa("am3", "Acessório Marco 3", "ACESSORIO_M", "/com/mycompany/jogo/icones/marco/acessorio3.png", "/com/mycompany/jogo/vestidas/marco/acessorio3.png", 50));
@@ -102,7 +102,7 @@ public class BancoDeRoupas {
         todasAsRoupas.add(new Roupa("am6", "Acessório Marco 6", "ACESSORIO_M", "/com/mycompany/jogo/icones/marco/acessorio6.png", "/com/mycompany/jogo/vestidas/marco/acessorio6.png", 80));
         todasAsRoupas.add(new Roupa("am7", "Relógio Ouro", "ACESSORIO_M", "/com/mycompany/jogo/icones/marco/acessorio7.png", "/com/mycompany/jogo/vestidas/marco/acessorio7.png", 130, 350));
 
-        // ================= MARCO: SAPATOS / TÊNIS (INICIAIS + LOJA) =================
+        // ================= MARCO: SAPATOS / TÊNIS (INICIAIS + 1 SAPATO NA LOJA) =================
         todasAsRoupas.add(new Roupa("sm1", "Sapato Marco 1", "SAPATO_M", "/com/mycompany/jogo/icones/marco/sapato1.png", "/com/mycompany/jogo/vestidas/marco/sapato1.png", 35));
         todasAsRoupas.add(new Roupa("sm2", "Sapato Marco 2", "SAPATO_M", "/com/mycompany/jogo/icones/marco/sapato2.png", "/com/mycompany/jogo/vestidas/marco/sapato2.png", 45));
         todasAsRoupas.add(new Roupa("sm3", "Sapato Marco 3", "SAPATO_M", "/com/mycompany/jogo/icones/marco/sapato3.png", "/com/mycompany/jogo/vestidas/marco/sapato3.png", 55));

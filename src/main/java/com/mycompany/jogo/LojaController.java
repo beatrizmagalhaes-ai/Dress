@@ -174,8 +174,15 @@ public class LojaController {
         } catch (Exception e) {
             System.err.println("Erro ao buscar jogador na loja: " + e.getMessage());
         }
+
+        if (GameController.moedasGlobais < 0) {
+            GameController.moedasGlobais = (jogadorLogado != null) ? jogadorLogado.getMoedas() : 0;
+        } else if (jogadorLogado != null) {
+            jogadorLogado.setMoedas(GameController.moedasGlobais);
+        }
+
         if (lblMoedas != null) {
-            lblMoedas.setText(jogadorLogado != null ? String.valueOf(jogadorLogado.getMoedas()) : "0");
+            lblMoedas.setText(String.valueOf(GameController.moedasGlobais));
         }
     }
 
@@ -276,7 +283,7 @@ public class LojaController {
         Roupa item = itensLoja.get(indice);
         if (item.isComprada()) return;
 
-        int saldoAtual = 0;
+        int saldoAtual = GameController.moedasGlobais >= 0 ? GameController.moedasGlobais : 0;
         try {
             saldoAtual = Integer.parseInt(lblMoedas.getText().trim());
         } catch (NumberFormatException ignored) {
@@ -288,6 +295,7 @@ public class LojaController {
         }
 
         int novoSaldo = saldoAtual - item.getPreco();
+        GameController.moedasGlobais = novoSaldo;
         lblMoedas.setText(String.valueOf(novoSaldo));
 
         if (jogadorLogado != null) {

@@ -113,12 +113,15 @@ public class DesfileController {
 
     public static String resolverCaminho(Roupa roupa, String personagem) {
         String caminho = roupa.getCaminhoVestida();
-        if ("MARCO".equalsIgnoreCase(personagem) && caminho.contains("/vestidas/")) {
+        if ("MARCO".equalsIgnoreCase(personagem)
+                && caminho.contains("/vestidas/")
+                && !caminho.contains("/vestidas/marco/")) {
             return caminho.replaceFirst("/vestidas/", "/vestidas/marco/");
         }
         if ("BEATRIZ".equalsIgnoreCase(personagem)
-                && "CALCA".equalsIgnoreCase(roupa.getCategoria())
-                && caminho.contains("/vestidas/")) {
+                && ("CALCA".equalsIgnoreCase(roupa.getCategoria()) || "SAPATO".equalsIgnoreCase(roupa.getCategoria()))
+                && caminho.contains("/vestidas/")
+                && !caminho.contains("/vestidas/beatriz/")) {
             return caminho.replaceFirst("/vestidas/", "/vestidas/beatriz/");
         }
         return caminho;
@@ -260,6 +263,14 @@ public class DesfileController {
         lblPontuacao.setText("Pontos de Estilo: +" + pontosGanhos);
         lblMoedasGanhas.setText("Moedas Ganhas: +" + moedasGanhas);
 
+        // Atualiza o saldo global imediatamente para sincronizar Guarda-Roupa e Loja
+        if (GameController.moedasGlobais < 0) {
+            int base = (jogador != null) ? jogador.getMoedas() : 0;
+            GameController.moedasGlobais = base + moedasGanhas;
+        } else {
+            GameController.moedasGlobais += moedasGanhas;
+        }
+
         RankingController.registrarResultadoDesfile(
             GameController.personagemAtual,
             moedasGanhas,
@@ -289,7 +300,7 @@ public class DesfileController {
 
         if (jogador != null) {
             try {
-                int novoSaldo = jogador.getMoedas() + moedasGanhas;
+                int novoSaldo = GameController.moedasGlobais;
                 int novosPontos = jogador.getPontosEstilo() + pontosGanhos;
                 jogadorDAO.atualizarRecompensaDesfile(
                     jogador.getId(),
