@@ -123,7 +123,12 @@ public class GameController {
             vestirPecaEspecifica(peca);
         }
 
-        // 9. Responsividade automática para qualquer resolução de janela
+        // 9. Se veio da tela do Boss para trocar o look, destaca o botão para voltar direto à Final
+        if (FinalController.modoBossAtivo && btnDesfile != null) {
+            btnDesfile.setText("👑 DESFILE BOSS");
+        }
+
+        // 10. Responsividade automática para qualquer resolução de janela
         gamePane.widthProperty().addListener((obs, o, n) -> reposicionarElementos());
         gamePane.heightProperty().addListener((obs, o, n) -> reposicionarElementos());
         Platform.runLater(this::reposicionarElementos);
@@ -680,6 +685,7 @@ public class GameController {
 
     @FXML
     private void voltarParaSelecao() throws IOException {
+        FinalController.modoBossAtivo = false;
         salvarLookEmMemoria();
         App.setRoot("secondary");
     }
@@ -762,6 +768,11 @@ public class GameController {
     @FXML
     private void irParaDesfile() throws IOException {
         salvarLookEmMemoria();
-        App.setRoot("desfile");
+        if (FinalController.modoBossAtivo) {
+            FinalController.modoBossAtivo = false;
+            App.setRoot("final");
+        } else {
+            App.setRoot("desfile");
+        }
     }
 }

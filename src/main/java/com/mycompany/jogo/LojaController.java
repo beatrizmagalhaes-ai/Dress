@@ -5,7 +5,10 @@ import com.mycompany.jogo.model.Jogador;
 import javafx.animation.PauseTransition;
 import javafx.application.Platform;
 import javafx.fxml.FXML;
+import javafx.fxml.FXMLLoader;
 import javafx.geometry.Rectangle2D;
+import javafx.scene.Parent;
+import javafx.scene.Scene;
 import javafx.scene.control.Button;
 import javafx.scene.control.Label;
 import javafx.scene.image.Image;
@@ -13,6 +16,7 @@ import javafx.scene.image.ImageView;
 import javafx.scene.image.PixelReader;
 import javafx.scene.layout.AnchorPane;
 import javafx.scene.layout.VBox;
+import javafx.stage.Stage;
 import javafx.util.Duration;
 
 import java.io.IOException;
@@ -40,6 +44,7 @@ public class LojaController {
     private JogadorDAO jogadorDAO = new JogadorDAO();
     private Jogador jogadorLogado;
     private List<Roupa> itensLoja = new ArrayList<>();
+    private Stage stageInventarioAberto;
 
     @FXML
     public void initialize() {
@@ -331,11 +336,30 @@ public class LojaController {
 
     @FXML
     private void abrirInventario() throws IOException {
-        App.setRoot("inventario");
+        if (stageInventarioAberto != null && stageInventarioAberto.isShowing()) {
+            stageInventarioAberto.toFront();
+            return;
+        }
+
+        FXMLLoader loader = new FXMLLoader(getClass().getResource("inventario.fxml"));
+        Parent root = loader.load();
+
+        stageInventarioAberto = new Stage();
+        stageInventarioAberto.setTitle("Inventário - " + GameController.personagemAtual);
+        stageInventarioAberto.setScene(new Scene(root, 1024, 640));
+
+        if (lojaPane != null && lojaPane.getScene() != null) {
+            stageInventarioAberto.initOwner(lojaPane.getScene().getWindow());
+        }
+
+        stageInventarioAberto.show();
     }
 
     @FXML
     private void voltarParaGuardaRoupa() throws IOException {
+        if (stageInventarioAberto != null && stageInventarioAberto.isShowing()) {
+            stageInventarioAberto.close();
+        }
         App.setRoot("game");
     }
 }

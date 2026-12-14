@@ -49,7 +49,7 @@ public class PrimaryController {
         double altura = h * 0.105;
 
         double tamanhoFonte = Math.max(10, w * 0.0165);
-        double paddingEsquerda = w * 0.045; // Escala junto com o ícone da placa!
+        double paddingEsquerda = w * 0.045;
 
         String estilo = String.format(
             "-fx-font-size: %.1fpx; -fx-padding: 0 10px 0 %.1fpx;",
@@ -111,10 +111,12 @@ public class PrimaryController {
 
         Label tecnologias = new Label(
             "Tecnologias utilizadas:\n" +
-            "Java 21 • JavaFX 21 • Maven • SQLite/SQL • JLayer (Áudio MP3)"
+            "Java 21 • JavaFX 21 • FXML • Maven\n" +
+            "PostgreSQL • JDBC • JLayer (Áudio MP3)"
         );
-        tecnologias.setStyle("-fx-font-size: 12px; -fx-font-weight: bold; -fx-text-fill: #8a5a00; -fx-text-alignment: center; -fx-line-spacing: 3px;");
+        tecnologias.setStyle("-fx-font-size: 13px; -fx-font-weight: bold; -fx-text-fill: #8a5a00; -fx-text-alignment: center; -fx-line-spacing: 3px;");
         tecnologias.setAlignment(Pos.CENTER);
+        tecnologias.setWrapText(true);
 
         Button btnFechar = new Button("FECHAR");
         btnFechar.setStyle(
@@ -127,13 +129,13 @@ public class PrimaryController {
 
         VBox layout = new VBox(12, titulo, subtitulo, nomes, infoAcademica, tecnologias, btnFechar);
         layout.setAlignment(Pos.CENTER);
-        layout.setPadding(new Insets(25));
+        layout.setPadding(new Insets(25, 30, 25, 30));
         layout.setStyle(
             "-fx-background-color: linear-gradient(to bottom, #fff0f6, #ffe3ec); " +
             "-fx-border-color: #f3c64f; -fx-border-width: 4px;"
         );
 
-        Scene cena = new Scene(layout, 460, 430);
+        Scene cena = new Scene(layout, 520, 440);
         janelaCreditos.setScene(cena);
         janelaCreditos.showAndWait();
     }

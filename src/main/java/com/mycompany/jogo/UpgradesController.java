@@ -33,6 +33,7 @@ public class UpgradesController {
     @FXML private VBox cardEstilo;
 
     @FXML private Button btnVoltar;
+    @FXML private Button btnDesfileFinal;
     @FXML private Label lblTitulo;
     @FXML private Label lblSaldo;
     @FXML private Label lblSubtitulo;
@@ -238,6 +239,20 @@ public class UpgradesController {
             btnUpEstilo.setText("MELHORAR (" + calcularCusto(150, nivelEstilo) + " moedas)");
             btnUpEstilo.setDisable(false);
         }
+
+        if (btnDesfileFinal != null) {
+            boolean desbloqueado = (nivelCarisma >= NIVEL_MAXIMO)
+                    || (nivelPatrocinio >= NIVEL_MAXIMO)
+                    || (nivelEstilo >= NIVEL_MAXIMO);
+            btnDesfileFinal.setDisable(!desbloqueado);
+            if (desbloqueado) {
+                btnDesfileFinal.setText("👑 DESFILE FINAL (BOSS)");
+                btnDesfileFinal.setStyle("-fx-background-color: linear-gradient(to bottom, #FFD700, #DAA520); -fx-border-color: #5B2C6F; -fx-border-width: 2.5px; -fx-background-radius: 20px; -fx-border-radius: 20px; -fx-text-fill: #3B0A45; -fx-font-family: 'Arial Black'; -fx-cursor: hand; -fx-padding: 8 18 8 18; -fx-font-size: 14px;");
+            } else {
+                btnDesfileFinal.setText("🔒 FINAL (Requer Nível 5)");
+                btnDesfileFinal.setStyle("-fx-background-color: #BDC3C7; -fx-border-color: #7F8C8D; -fx-border-width: 2px; -fx-background-radius: 20px; -fx-border-radius: 20px; -fx-text-fill: #2C3E50; -fx-font-family: 'Arial Black'; -fx-padding: 8 18 8 18; -fx-font-size: 13px;");
+            }
+        }
     }
 
     @FXML private void comprarCarisma() { processarCompra("CARISMA", 100, nivelCarisma); }
@@ -288,6 +303,12 @@ public class UpgradesController {
         int dbNivel = niveis.getOrDefault("PATROCINIO", 0);
         int cacheNivel = cacheUpgrades.getOrDefault(personagem.toUpperCase(), new HashMap<>()).getOrDefault("PATROCINIO", 0);
         return Math.max(dbNivel, cacheNivel) * 50;
+    }
+
+    @FXML
+    private void abrirDesfileFinal() throws IOException {
+        FinalController.modoBossAtivo = false;
+        App.setRoot("final");
     }
 
     @FXML

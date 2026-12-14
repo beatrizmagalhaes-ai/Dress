@@ -27,6 +27,9 @@
                 
                 <Label fx:id="lblSaldo" text="Moedas: 1000 | Estilo: 0 pts"
                        style="-fx-background-color: #6B3E26; -fx-border-color: #D4AF37; -fx-border-width: 2.5px; -fx-background-radius: 20px; -fx-border-radius: 20px; -fx-text-fill: #FF70B8; -fx-font-family: 'Arial Black'; -fx-padding: 8 18 8 18;" />
+
+                <Button fx:id="btnDesfileFinal" onAction="#abrirDesfileFinal" text="🔒 FINAL (Requer Nível 5)" disable="true"
+                        style="-fx-background-color: #BDC3C7; -fx-border-color: #7F8C8D; -fx-border-width: 2px; -fx-background-radius: 20px; -fx-border-radius: 20px; -fx-text-fill: #2C3E50; -fx-font-family: 'Arial Black'; -fx-padding: 8 18 8 18;" />
             </HBox>
 
             <Label fx:id="lblSubtitulo"

@@ -45,8 +45,11 @@ public class RankingController {
                                                  Roupa roupa, Roupa calca, Roupa sapato, Roupa acessorio) {
         if (nome == null) return;
         String key = nome.toUpperCase();
-        int moedasAtuais = moedasMemoria.getOrDefault(key, 1000);
-        int pontosAtuais = pontosMemoria.getOrDefault(key, 0);
+        int moedasBase = "CELESTE".equals(key) ? 2500 : 1000;
+        int pontosBase = "CELESTE".equals(key) ? 500 : 0;
+
+        int moedasAtuais = moedasMemoria.getOrDefault(key, moedasBase);
+        int pontosAtuais = pontosMemoria.getOrDefault(key, pontosBase);
 
         moedasMemoria.put(key, moedasAtuais + moedasGanhas);
         pontosMemoria.put(key, pontosAtuais + pontosGanhos);
@@ -198,8 +201,9 @@ public class RankingController {
             System.err.println("Aviso ao carregar ranking do banco: " + e.getMessage());
         }
 
-        String[] todos = {"MARIANA", "BEATRIZ", "MAYARA", "MARCO"};
-        int[] moedasIniciais = {1000, 1000, 1000, 1000};
+        String[] todos = {"MARIANA", "BEATRIZ", "MAYARA", "MARCO", "CELESTE"};
+        int[] moedasIniciais = {1000, 1000, 1000, 1000, 2500};
+        int[] pontosIniciais = {0, 0, 0, 0, 500};
         List<Jogador> ranking = new ArrayList<>();
 
         for (int idx = 0; idx < todos.length; idx++) {
@@ -208,7 +212,7 @@ public class RankingController {
             j.setNome(nome);
 
             int moedasMem = moedasMemoria.getOrDefault(nome, moedasIniciais[idx]);
-            int pontosMem = pontosMemoria.getOrDefault(nome, 0);
+            int pontosMem = pontosMemoria.getOrDefault(nome, pontosIniciais[idx]);
 
             j.setMoedas(Math.max(j.getMoedas(), moedasMem));
             j.setPontosEstilo(Math.max(j.getPontosEstilo(), pontosMem));
@@ -240,13 +244,17 @@ public class RankingController {
             String nomePersonagem = j.getNome().toUpperCase();
 
             if (nomes[i] != null) {
-                nomes[i].setText((i + 1) + "º " + nomePersonagem);
+                String prefixo = "CELESTE".equals(nomePersonagem) ? "👑 " : "";
+                nomes[i].setText((i + 1) + "º " + prefixo + nomePersonagem);
             }
             if (pontos[i] != null) {
                 pontos[i].setText(j.getMoedas() + " moedas | " + j.getPontosEstilo() + " pts");
             }
 
-            carregarImagem(avatares[i], nomePersonagem.toLowerCase() + "BaseLimpa.png");
+            String arquivoBoneco = "CELESTE".equals(nomePersonagem)
+                    ? "bossBaseLimpa.png"
+                    : nomePersonagem.toLowerCase() + "BaseLimpa.png";
+            carregarImagem(avatares[i], arquivoBoneco);
 
             if (sapatos[i] != null) sapatos[i].setImage(null);
             if (calcas[i] != null) calcas[i].setImage(null);
@@ -285,6 +293,15 @@ public class RankingController {
             return looksMemoria.get(personagem);
         }
 
+        if ("CELESTE".equalsIgnoreCase(personagem)) {
+            LookSalvo lookBoss = new LookSalvo();
+            lookBoss.roupa = buscarMelhorPecaValida("VESTIDO");
+            lookBoss.sapato = buscarMelhorPecaValida("SAPATO");
+            lookBoss.acessorio = buscarMelhorPecaValida("ACESSORIO");
+            looksMemoria.put(personagem, lookBoss);
+            return lookBoss;
+        }
+
         Random random = new Random();
         LookSalvo look = new LookSalvo();
         boolean ehMarco = "MARCO".equalsIgnoreCase(personagem);
@@ -312,6 +329,19 @@ public class RankingController {
 
         looksMemoria.put(personagem, look);
         return look;
+    }
+
+    private Roupa buscarMelhorPecaValida(String categoria) {
+        List<Roupa> lista = new ArrayList<>(BancoDeRoupas.getTodasRoupasPorCategoria(categoria));
+        lista.sort((a, b) -> Integer.compare(b.getPontosEstilo(), a.getPontosEstilo()));
+        for (Roupa r : lista) {
+            String caminho = DesfileController.resolverCaminho(r, "CELESTE");
+            String formatado = caminho.startsWith("/") ? caminho : "/com/mycompany/jogo/" + caminho;
+            if (getClass().getResourceAsStream(formatado) != null || getClass().getResourceAsStream(caminho) != null) {
+                return r;
+            }
+        }
+        return lista.isEmpty() ? null : lista.get(0);
     }
 
     private void carregarImagem(ImageView view, String caminho) {

@@ -3,11 +3,13 @@ package com.mycompany.jogo;
 import javafx.application.Platform;
 import javafx.fxml.FXML;
 import javafx.geometry.Rectangle2D;
+import javafx.scene.Node;
 import javafx.scene.control.Button;
 import javafx.scene.image.Image;
 import javafx.scene.image.ImageView;
 import javafx.scene.image.PixelReader;
 import javafx.scene.layout.AnchorPane;
+import javafx.stage.Stage;
 
 import java.io.IOException;
 import java.io.InputStream;
@@ -187,6 +189,15 @@ public class InventarioController {
         return new Rectangle2D(minX, minY, (maxX - minX) + 1, (maxY - minY) + 1);
     }
 
+    private void fecharJanelaSeSeparada() {
+        if (inventarioPane != null && inventarioPane.getScene() != null) {
+            Stage stageAtual = (Stage) inventarioPane.getScene().getWindow();
+            if (stageAtual != null && stageAtual.getOwner() != null) {
+                stageAtual.close();
+            }
+        }
+    }
+
     @FXML private void equiparSlot1() { selecionarParaVestir(0); }
     @FXML private void equiparSlot2() { selecionarParaVestir(1); }
     @FXML private void equiparSlot3() { selecionarParaVestir(2); }
@@ -201,6 +212,7 @@ public class InventarioController {
         if (indice >= minhasRoupas.size()) return;
         GameController.roupaVindaDoInventario = minhasRoupas.get(indice);
         try {
+            fecharJanelaSeSeparada();
             App.setRoot("game");
         } catch (IOException e) {
             e.printStackTrace();
@@ -209,11 +221,19 @@ public class InventarioController {
 
     @FXML
     private void voltarParaLoja() throws IOException {
+        if (inventarioPane != null && inventarioPane.getScene() != null) {
+            Stage stageAtual = (Stage) inventarioPane.getScene().getWindow();
+            if (stageAtual != null && stageAtual.getOwner() != null) {
+                stageAtual.close();
+                return;
+            }
+        }
         App.setRoot("loja");
     }
 
     @FXML
     private void irParaUpgrades() throws IOException {
+        fecharJanelaSeSeparada();
         App.setRoot("upgrades");
     }
 }

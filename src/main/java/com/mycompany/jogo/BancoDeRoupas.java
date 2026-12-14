@@ -126,6 +126,13 @@ public class BancoDeRoupas {
                 .collect(Collectors.toList());
     }
 
+    // Retorna TODAS as roupas da categoria (iniciais + exclusivas da loja) para o Boss usar
+    public static List<Roupa> getTodasRoupasPorCategoria(String categoria) {
+        return todasAsRoupas.stream()
+                .filter(r -> r.getCategoria().equalsIgnoreCase(categoria))
+                .collect(Collectors.toList());
+    }
+
     public static Roupa getRoupaAleatoria() {
         if (todasAsRoupas.isEmpty()) return null;
         return todasAsRoupas.get(new Random().nextInt(todasAsRoupas.size()));
